@@ -1,7 +1,7 @@
 ---
 /* Figma: V3 / 10 Screen test (5:1343) */
 import Photo from '../Photo.astro';
-import { box } from '../../lib/geom';
+import { box, place } from '../../lib/geom';
 
 interface Props {
   eager?: boolean;
@@ -33,15 +33,16 @@ const actionWidth = (t: string) => Math.round(t.length * 14.4) + 12;
 const circles = [242, 386, 530, 674];
 
 const photos = [
-  { name: 'screen-1-headshot', left: 920, top: 130, chip: [936, 146], num: [956.5, 148], alt: 'Beat 1: he looks at the camera' },
-  { name: 'screen-2-lollipop', left: 1385, top: 130, chip: [1401, 146], num: [1419, 148], alt: 'Beat 2: louder, laughing with a lollipop' },
-  { name: 'screen-3-hands', left: 920, top: 575, chip: [936, 591], num: [954, 593], alt: 'Beat 3: hiding behind his hands' },
-  { name: 'screen-4-back', left: 1385, top: 575, chip: [1401, 591], num: [1418, 593], alt: 'Beat 4: walking away, jacket off one shoulder' },
+  { name: 'screen-1-headshot', left: 920, top: 130, m: [56, 463], chip: [936, 146], num: [956.5, 148], alt: 'Beat 1: he looks at the camera' },
+  { name: 'screen-2-lollipop', left: 1385, top: 130, m: [204, 463], chip: [1401, 146], num: [1419, 148], alt: 'Beat 2: louder, laughing with a lollipop' },
+  { name: 'screen-3-hands', left: 920, top: 575, m: [56, 601], chip: [936, 591], num: [954, 593], alt: 'Beat 3: hiding behind his hands' },
+  { name: 'screen-4-back', left: 1385, top: 575, m: [204, 601], chip: [1401, 591], num: [1418, 593], alt: 'Beat 4: walking away, jacket off one shoulder' },
 ];
 ---
 
 <div class="screen-sheet" data-screen>
-  <div class="paper script" style={box(110, 130, 760, 870)}>
+  <div class="place" style={place(110, 130, 760, 870, { x: 21.5, y: 46, s: 0.47 })}>
+  <div class="paper script fill">
     {
       lines.map((l) => {
         const cls = ['type', 'abs', 'script-line', { bold: l.bold, 'is-action': l.action }];
@@ -105,13 +106,14 @@ const photos = [
       </svg>
     </button>
   </div>
+  </div>
 
   {
     photos.map((p, i) => (
+      <div class="place" style={place(p.left, p.top, 450, 425, { x: p.m[0], y: p.m[1], s: 0.311 })}>
       <button
         type="button"
-        class="shot abs"
-        style={box(p.left, p.top, 450, 425)}
+        class="shot fill"
         data-beat={i}
         data-shot={i}
         aria-label={`${p.alt}. Go to beat ${i + 1}.`}
@@ -124,6 +126,7 @@ const photos = [
           {i + 1}
         </span>
       </button>
+      </div>
     ))
   }
 </div>
@@ -191,6 +194,7 @@ const photos = [
   }
 
   .shot {
+    position: absolute;
     overflow: hidden;
     display: block;
   }

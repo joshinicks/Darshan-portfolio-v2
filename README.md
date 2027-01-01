@@ -23,11 +23,23 @@ npm run build      # static site in dist/
 | Body | Body, Digitals | Six polaroids fly out of a pile and build him feet first, head last. The ruler grows to 6′0″ and the pen adds chest, waist and shoe. Drag any piece off: let go within 120 px and it snaps home. Click a piece to move it out or back. "put him back together" appears once any piece is out. Hover Chest, Waist or Shoe (or a pen note) and the matching polaroids lift. |
 | Screen test | Screen test, Sixteen faces, Your notes | Press **Action**: four beats of 1.4 s each, with a pen underline, a filled number and hard cuts between photos. Press **Cut** to stop. Click a number, a line or a photo to jump to that beat. Your notes are typed in ballpoint and saved in the browser. |
 
-Moving around:
-- Tabs are links: `#body`, `#screen-test`, and so on.
-- Sheets inside a tab have their own links: `#body/digitals`, `#screen-test/sixteen-faces`, `#screen-test/notes`.
-- The pager under the folder and the ← → keys move between sheets in a tab.
-- The back button works.
+Moving around. All sheets sit in one line, Cover to Contact:
+- **One scroll, trackpad flick or swipe moves one sheet.** A long trackpad flick still moves only one.
+- **Big arrow buttons:** top right on desktop, bottom of the screen on a phone. They show the current sheet's name and where you are in the line.
+- **Keys:** → ↓ PageDown Space go forward, ← ↑ PageUp go back, Home and End jump to the first and last sheet.
+- **Tabs** jump to the first sheet of that tab. Ticks inside the open tab show which of its sheets you're on.
+- **Moving:** inside a tab, the next sheet slides in from the right. Into a new tab, the new sheet rises out of the folder, as in the spec.
+- **Links:** every sheet has its own, like `#body/digitals` or `#screen-test/notes`.
+- **Exceptions:** scrolling away from Screen test cuts a running take. A finger on a Body polaroid drags it instead of changing sheets, and so does the text field you're typing in.
+- A handwritten hint ("scroll, or use the arrows") shows until the first move.
+
+## Phones and tablets held upright
+
+When the screen is taller than it is wide, the site switches to a 400 × 800 portrait layout:
+- Each sheet is rearranged for it. The Digitals shots go 2 × 2, the photo strips sit side by side, and the script sits above the four screen-test shots.
+- The Body figure, ruler and pen notes shrink together as one drawing. You can still drag the pieces, and they stay on the desk.
+- Your notes keeps full-size type, so you can write in it without the page zooming.
+- Turning the phone swaps layouts and puts any loose polaroids back.
 
 Motion follows the four materials in the spec:
 - **Paper:** 0.45 s, power3.out.
@@ -69,7 +81,8 @@ The 16 face names, in order: headshot, lollipop, green, hands, dance, sit, bwfac
 
 ## Changes from the spec, and why
 
-- **Pager under the folder.** The 14-frame set puts several sheets in each tab. The small pager on the desk, with the ← → keys, is how you move between them. It isn't in the Figma file.
+- **Scroll moves one sheet at a time.** The spec says nothing depends on scrolling. Scroll here is just one more way to step, alongside tabs, keys and the arrows, and it uses GSAP's own Observer plugin, not a separate scroll library.
+- **Big arrow buttons and the phone layout** aren't in the Figma file.
 - **"put him back together" sits under the measurements list.** The spec doesn't place it, and the open desk space there keeps it clear of the pen notes.
 - **Your notes are real fields.** They are saved in the browser only. Nothing is sent anywhere.
 - **The screen test underlines the action line** ("He looks.") and highlights nothing else. The spec says "the current line".
@@ -77,11 +90,12 @@ The 16 face names, in order: headshot, lollipop, green, hands, dance, sit, bwfac
 ## Files
 
 ```
-src/pages/index.astro           the desk, folder sheets, tabs, pager
-src/components/sheets/*.astro   one file per Figma frame
+src/pages/index.astro           the desk, folder sheets, tabs, arrow buttons
+src/components/sheets/*.astro   one file per Figma frame, each block with a desktop and a phone position
+src/lib/geom.ts                 place() helper for those two positions
 src/components/Photo.astro      photo slot (AVIF + JPG, or placeholder)
 src/scripts/motion.ts           the four materials
-src/scripts/main.ts             tabs, sheets, links, interruptions
+src/scripts/main.ts             the line of sheets, scroll/swipe/keys, tabs, links, interruptions
 src/scripts/body.ts             assembling figure, drag, snap home, linked details
 src/scripts/screen-test.ts      Action / Cut timeline
 src/styles/global.css           tokens from Figma (v3/desk, v3/folder, v3/ink ...)

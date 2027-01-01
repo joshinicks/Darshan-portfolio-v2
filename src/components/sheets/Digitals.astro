@@ -1,35 +1,41 @@
 ---
 /* Figma: V3 / 03 Digitals (5:1252) */
 import Photo from '../Photo.astro';
-import { box } from '../../lib/geom';
+import { box, place } from '../../lib/geom';
 
+// Phone: the four shots go 2 x 2 at 43.6%.
+const S = 0.436;
 const shots = [
-  { name: 'digitals-front', caption: 'front', alt: 'Full length, front, by a carved wooden door' },
-  { name: 'digitals-close', caption: 'close', alt: 'Close-up headshot' },
-  { name: 'digitals-back', caption: 'back', alt: 'From behind, jacket off one shoulder' },
-  { name: 'digitals-side', caption: 'side, nearly', alt: 'Black and white, nearly side on' },
+  { name: 'digitals-front', caption: 'front', alt: 'Full length, front, by a carved wooden door', m: [10, 8] },
+  { name: 'digitals-close', caption: 'close', alt: 'Close-up headshot', m: [192, 8] },
+  { name: 'digitals-back', caption: 'back', alt: 'From behind, jacket off one shoulder', m: [10, 283] },
+  { name: 'digitals-side', caption: 'side, nearly', alt: 'Black and white, nearly side on', m: [192, 283] },
 ];
 ---
 
 <div data-digitals>
-  <h2 class="title" style={box(110, 118) + 'line-height:.95'}>Digitals</h2>
-  <p class="abs digitals-copy" style={box(860, 170)}>
+  <div class="place" style={place(110, 118, undefined, undefined, { x: 24, y: 50, s: 0.376 })}>
+    <h2 class="title" style="line-height:.95">Digitals</h2>
+  </div>
+  <p class="place digitals-copy" style={place(860, 170, undefined, undefined, { x: 24, y: 122, s: 0.6 })}>
     Front, close, back, side.<br />I think you got everything you need.
   </p>
 
-  <div class="paper digitals-sheet" style={box(110, 330, 1700, 670)}>
-    {
-      shots.map((s, i) => (
-        <figure>
-          <span class="slot" style={box(28 + i * 418, 28, 390, 540)}>
-            <Photo name={s.name} width={390} height={540} alt={s.alt} />
-          </span>
-          <figcaption class="hand reveal abs" style={box(34 + i * 418, 590) + 'font-size:56px;line-height:.95'}>
-            {s.caption}
-          </figcaption>
-        </figure>
-      ))
-    }
+  <div class="place" style={place(110, 330, 1700, 670, { x: 14, y: 172, w: 372, h: 566 })}>
+    <div class="paper digitals-sheet fill">
+      {
+        shots.map((s, i) => (
+          <figure class="place" style={place(28 + i * 418, 28, 390, 630, { x: s.m[0], y: s.m[1], s: S })}>
+            <span class="slot" style={box(0, 0, 390, 540)}>
+              <Photo name={s.name} width={390} height={540} alt={s.alt} />
+            </span>
+            <figcaption class="hand reveal abs" style={box(6, 562) + 'font-size:56px;line-height:.95'}>
+              {s.caption}
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
   </div>
 </div>
 

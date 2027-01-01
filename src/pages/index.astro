@@ -11,9 +11,12 @@ import ScreenTest from '../components/sheets/ScreenTest.astro';
 import SixteenFaces from '../components/sheets/SixteenFaces.astro';
 import YourNotes from '../components/sheets/YourNotes.astro';
 import Later from '../components/sheets/Later.astro';
+import { place } from '../lib/geom';
 
 /*
- * Five tabs, each a folder sheet. A tab can hold a small stack of pages.
+ * Five tabs, each a folder sheet. A tab holds a small stack of sheets.
+ * All sheets form one line: scroll, swipe, the arrow keys or the big arrows move one sheet at a time.
+ * A tab jumps to the first sheet of that tab.
  * Links: #body, #body/digitals, #screen-test/sixteen-faces, ...
  * Prototype scope: Body and Screen test are built; the others are stand-ins.
  */
@@ -40,8 +43,8 @@ const tabs = [
   { id: 'contact', label: 'Contact', pages: [{ id: 'contact', label: 'Contact' }] },
 ];
 
-const DEFAULT_TAB = 'body';
-const href = (tab: string, page: string) => (tab === page ? `#${tab}` : `#${tab}/${page}`);
+const DEFAULT_TAB = 'cover';
+const total = tabs.reduce((n, t) => n + t.pages.length, 0);
 ---
 
 <!doctype html>
@@ -71,10 +74,17 @@ const href = (tab: string, page: string) => (tab === page ? `#${tab}` : `#${tab}
                 class="tab"
                 id={`tab-${t.id}`}
                 href={`#${t.id}`}
-                style={`left:${90 + ti * 240}px`}
+                style={`--i:${ti}`}
                 aria-current={t.id === DEFAULT_TAB ? 'page' : undefined}
               >
                 {t.label}
+                {t.pages.length > 1 && (
+                  <span class="ticks" aria-hidden="true">
+                    {t.pages.map((_, pi) => (
+                      <i class:list={{ 'is-on': pi === 0 }} />
+                    ))}
+                  </span>
+                )}
               </a>
 
               {t.pages.map((p, pi) => (
@@ -82,6 +92,7 @@ const href = (tab: string, page: string) => (tab === page ? `#${tab}` : `#${tab}
                   class:list={['page', { 'is-current': pi === 0 }]}
                   id={`page-${p.id}`}
                   data-page={p.id}
+                  data-label={p.label}
                   aria-label={p.label}
                   role="region"
                 >
@@ -97,21 +108,31 @@ const href = (tab: string, page: string) => (tab === page ? `#${tab}` : `#${tab}
                   {p.id === 'contact' && <Later title="Contact" sheets={['Comp card', 'Contact']} />}
                 </div>
               ))}
-
-              {t.pages.length > 1 && (
-                <nav class="pager" aria-label={`Sheets in ${t.label}`}>
-                  <a class="pager-step" data-step="-1" href={href(t.id, t.pages[0].id)} aria-label="Previous sheet">←</a>
-                  {t.pages.map((p, pi) => (
-                    <a href={href(t.id, p.id)} data-pager={p.id} aria-current={pi === 0 ? 'page' : undefined}>
-                      {p.label}
-                    </a>
-                  ))}
-                  <a class="pager-step" data-step="1" href={href(t.id, t.pages[1].id)} aria-label="Next sheet">→</a>
-                </nav>
-              )}
             </section>
           ))
         }
+
+        <nav
+          class="place nav js-only"
+          aria-label="Sheets"
+          style={place(1290, 30, 580, 56, { x: 8, y: 750, w: 384, h: 44 })}
+          data-nav
+        >
+          <p class="nav-hint" aria-hidden="true">
+            <span class="on-desk">scroll, or use the arrows</span>
+            <span class="on-phone">swipe up for the next sheet</span>
+          </p>
+          <button class="nav-btn is-prev" type="button" data-step="-1" aria-label="Previous sheet" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 5l-7 7 7 7" /></svg>
+          </button>
+          <p class="nav-label" aria-live="polite">
+            <span class="nav-name" data-nav-name>Cover</span>
+            <span class="nav-count"><span data-nav-index>1</span> / {total}</span>
+          </p>
+          <button class="nav-btn is-next" type="button" data-step="1" aria-label="Next sheet">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" /></svg>
+          </button>
+        </nav>
       </div>
     </main>
 

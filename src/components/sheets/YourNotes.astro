@@ -1,7 +1,7 @@
 ---
 /* Figma: V3 / 12 Your notes (5:1405) */
 import Photo from '../Photo.astro';
-import { rotBox, box } from '../../lib/geom';
+import { rotBox, place } from '../../lib/geom';
 
 const fields = [
   { id: 'first-thought', label: 'First thought' },
@@ -16,35 +16,60 @@ const pol = rotBox(120, 117.66, 668.926, 861.824, 640, 840, -2);
 ---
 
 <div data-notes>
-  <div class="loose notes-polaroid" style={box(pol.left, pol.top, pol.w, pol.h, `--r:${pol.deg}deg`)}>
-    <div class="polaroid" style="box-shadow:0 8px 9px rgb(0 0 0 / .25)">
-      <span class="slot" style="inset:18px 18px 72px 18px">
-        <Photo name="notes-back" width={604} height={750} alt="From behind, jacket slipping off his shoulders" />
-      </span>
-      <p class="hand abs" style="left:20px;bottom:60px;transform:translateY(100%);font-size:38px">
-        he’s left the room. be honest.
-      </p>
+  <div class="place" style={place(pol.left, pol.top, pol.w, pol.h, { x: 117, y: 50, s: 0.26 })}>
+    <div class="loose fill notes-polaroid" style={`--r:${pol.deg}deg`}>
+      <div class="polaroid" style="box-shadow:0 8px 9px rgb(0 0 0 / .25)">
+        <span class="slot" style="inset:18px 18px 72px 18px">
+          <Photo name="notes-back" width={604} height={750} alt="From behind, jacket slipping off his shoulders" />
+        </span>
+        <p class="hand abs" style="left:20px;bottom:60px;transform:translateY(100%);font-size:38px">
+          he’s left the room. be honest.
+        </p>
+      </div>
     </div>
   </div>
 
-  <form class="paper notes-page" style={box(860, 130, 940, 870)} data-notes-form onsubmit="return false">
-    <h2 class="title" style={box(44, 30) + 'font-size:110px;line-height:.95'}>Your notes</h2>
-    <div class="form" style={box(50, 190)}>
-      {
-        fields.map((f) => (
-          <label class="form-line" style="width:840px;height:68px">
-            <span class="label">{f.label}</span>
-            <input class="note-input hand" name={f.id} type="text" autocomplete="off" spellcheck="false" />
-          </label>
-        ))
-      }
-    </div>
-    <label class="abs type" for="notes-else" style={box(50, 630) + 'font-size:20px;line-height:1.35'}>Anything else</label>
-    <textarea id="notes-else" class="note-area hand" name="anything-else" rows="3" style={box(50, 650, 840, 174)}></textarea>
-  </form>
+  <div class="place" style={place(860, 130, 940, 870, { x: 14, y: 278, w: 372, h: 460 })}>
+    <form class="paper notes-page fill" data-notes-form onsubmit="return false">
+      <h2 class="title notes-title">Your notes</h2>
+      <div class="form notes-form">
+        {
+          fields.map((f) => (
+            <label class="form-line notes-line">
+              <span class="label">{f.label}</span>
+              <input class="note-input hand" id={`note-${f.id}`} name={f.id} type="text" autocomplete="off" spellcheck="false" />
+            </label>
+          ))
+        }
+      </div>
+      <label class="abs type notes-else-label" for="notes-else">Anything else</label>
+      <textarea id="notes-else" class="note-area hand" name="anything-else" rows="3"></textarea>
+    </form>
+  </div>
 </div>
 
 <style>
+  /* Desktop: positions from the Figma frame */
+  .notes-title {
+    left: 44px;
+    top: 30px;
+    font-size: 110px;
+    line-height: 0.95;
+  }
+  .notes-form {
+    left: 50px;
+    top: 190px;
+  }
+  .notes-line {
+    width: 840px;
+    height: 68px;
+  }
+  .notes-else-label {
+    left: 50px;
+    top: 630px;
+    font-size: 20px;
+    line-height: 1.35;
+  }
   .note-input {
     flex: 1;
     min-width: 0;
@@ -60,15 +85,65 @@ const pol = rotBox(120, 117.66, 668.926, 861.824, 640, 840, -2);
     background: rgb(36 56 184 / 0.05);
   }
   .note-area {
+    --lh: 58px;
     position: absolute;
+    left: 50px;
+    top: 650px;
+    width: 840px;
+    height: 174px;
     border: 0;
     resize: none;
     font-size: 42px;
-    line-height: 58px;
+    line-height: var(--lh);
     padding: 0;
-    /* The three ruled lines from the design at 700, 758 and 816 */
-    background: linear-gradient(to bottom, transparent 49px, var(--ink) 49px, var(--ink) 50px, transparent 50px) 0 0 / 100% 58px repeat-y;
+    /* The ruled lines from the design */
+    background: linear-gradient(
+        to bottom,
+        transparent calc(var(--lh) - 9px),
+        var(--ink) calc(var(--lh) - 9px),
+        var(--ink) calc(var(--lh) - 8px),
+        transparent calc(var(--lh) - 8px)
+      )
+      0 0 / 100% var(--lh) repeat-y;
     color: var(--ballpoint);
     overflow: hidden;
+  }
+
+  /* Phone: the page keeps full size type so it can be written on */
+  @media (max-aspect-ratio: 1/1) {
+    .notes-title {
+      left: 16px;
+      top: 14px;
+      font-size: 44px;
+    }
+    .notes-form {
+      left: 16px;
+      top: 70px;
+    }
+    .notes-line {
+      width: 340px;
+      height: 42px;
+      font-size: 12px;
+    }
+    .notes-line .label {
+      width: 96px;
+    }
+    .notes-else-label {
+      left: 16px;
+      top: 330px;
+      font-size: 12px;
+    }
+    .note-input {
+      font-size: 24px;
+      padding-top: 6px;
+    }
+    .note-area {
+      --lh: 32px;
+      left: 16px;
+      top: 350px;
+      width: 340px;
+      height: 96px;
+      font-size: 24px;
+    }
   }
 </style>

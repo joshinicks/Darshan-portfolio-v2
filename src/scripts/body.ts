@@ -11,10 +11,9 @@
 import { gsap, Draggable, PAPER, penDraw, penWrite, reducedMotion } from './motion';
 
 const SNAP_RADIUS = 120;
-const STAGE_W = 1920;
-const STAGE_H = 1080;
 
-export function initBody(root: HTMLElement) {
+export function initBody(root: HTMLElement, stage: HTMLElement) {
+  const art = root.querySelector<HTMLElement>('[data-art]')!;
   const outers = [...root.querySelectorAll<HTMLElement>('.piece')];
   const inners = outers.map((o) => o.querySelector<HTMLElement>('.piece-inner')!);
   const shadows = inners.map((i) => i.querySelector<HTMLElement>('.lift-shadow')!);
@@ -69,17 +68,25 @@ export function initBody(root: HTMLElement) {
   };
 
   // Keep at least a third of every piece on the desk.
+  // Pieces live in the drawing's own 1920 x 1080 space; on a phone that drawing is shrunk
+  // and moved, so the desk edges are converted into drawing space first.
   const boundsFor = (i: number) => {
     const o = outers[i];
     const w = o.offsetWidth;
     const h = o.offsetHeight;
     const l = o.offsetLeft;
     const t = o.offsetTop;
+    const m = new DOMMatrix(getComputedStyle(art).transform === 'none' ? undefined : getComputedStyle(art).transform);
+    const s = m.a || 1;
+    const x0 = -art.offsetLeft / s;
+    const y0 = -art.offsetTop / s;
+    const x1 = (stage.offsetWidth - art.offsetLeft) / s;
+    const y1 = (stage.offsetHeight - art.offsetTop) / s;
     return {
-      minX: -l - (w * 2) / 3,
-      maxX: STAGE_W - l - w / 3,
-      minY: -t - (h * 2) / 3,
-      maxY: STAGE_H - t - h / 3,
+      minX: x0 - l - (w * 2) / 3,
+      maxX: x1 - l - w / 3,
+      minY: y0 - t - (h * 2) / 3,
+      maxY: y1 - t - h / 3,
     };
   };
 
@@ -92,6 +99,7 @@ export function initBody(root: HTMLElement) {
       minimumMovement: 4,
       zIndexBoost: false,
       onPress() {
+        this.applyBounds(boundsFor(i));
         toFront(i);
         lastX = this.x;
         gsap.to(el, { scale: 1.03, duration: 0.15, overwrite: 'auto' });
@@ -216,6 +224,14 @@ export function initBody(root: HTMLElement) {
     setLinked(null);
   }
 
+  /** Layout switch (phone turned, window resized): every piece goes straight home. */
+  function reset() {
+    gsap.killTweensOf(inners);
+    gsap.set(inners, { x: 0, y: 0, rotation: 0, scale: 1 });
+    resetOrder();
+    updatePutBack();
+  }
+
   resetOrder();
-  return { landing, resetOrder };
+  return { landing, resetOrder, reset };
 }

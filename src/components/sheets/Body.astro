@@ -1,7 +1,7 @@
 ---
 /* Figma: V3 / 02 Body (5:1189) */
 import Photo from '../Photo.astro';
-import { rotBox, box } from '../../lib/geom';
+import { rotBox, box, place } from '../../lib/geom';
 
 interface Props {
   eager?: boolean;
@@ -44,12 +44,19 @@ const notes = [
   { link: 'waist', arrowTop: 542, textTop: 530, text: 'waist 32″' },
   { link: 'shoe', arrowTop: 892, textTop: 880, text: 'shoe UK 10', small: '(UK what that means)' },
 ];
+
+// On the phone, the figure, ruler and pen notes shrink together as one drawing.
+// Desktop region x 650-1740, y 108-1020 lands at x 14, y 82 at 33%.
+const ART_SCALE = 0.33;
+const artPhone = { x: 14 - 650 * ART_SCALE, y: 118 - 108 * ART_SCALE, s: ART_SCALE };
 ---
 
 <div class="body-sheet" data-body>
-  <h2 class="title" style={box(110, 118)}>Body</h2>
+  <div class="place" style={place(110, 118, undefined, undefined, { x: 24, y: 50, s: 0.376 })}>
+    <h2 class="title">Body</h2>
+  </div>
 
-  <dl class="form body-form" style={box(120, 345)}>
+  <dl class="form place body-form" style={place(120, 345, undefined, undefined, { x: 24, y: 468, s: 0.58 })}>
     {
       rows.map((r) => (
         <div
@@ -65,71 +72,68 @@ const notes = [
     }
   </dl>
 
-  <!-- Height ruler, drawn bottom to top -->
-  <svg
-    class="pen ruler"
-    style={box(RULER_LEFT, RULER_TOP, 40, 900)}
-    viewBox="0 0 40 900"
-    aria-hidden="true"
-  >
-    <path class="ruler-line" d="M6 895 V5" />
-    {ticks.map((t) => <path class="ruler-tick" d={`M7 ${t.y} H${7 + t.len}`} />)}
-  </svg>
-  <div class="abs height-label" style={box(650, 390, 46, 170)}>
-    <p class="hand reveal">height 6′0″</p>
-  </div>
+  <div class="place body-art" style={place(0, 0, 1920, 1080, artPhone)} data-art>
+    <!-- Height ruler, drawn bottom to top -->
+    <svg class="pen ruler" style={box(RULER_LEFT, RULER_TOP, 40, 900)} viewBox="0 0 40 900" aria-hidden="true">
+      <path class="ruler-line" d="M6 895 V5" />
+      {ticks.map((t) => <path class="ruler-tick" d={`M7 ${t.y} H${7 + t.len}`} />)}
+    </svg>
+    <div class="abs height-label" style={box(650, 390, 46, 170)}>
+      <p class="hand reveal">height 6′0″</p>
+    </div>
 
-  <!-- The figure: six polaroids -->
-  <div class="figure" aria-label="Full-length photo of Darshan, cut into six polaroids" role="group">
-    {
-      pieces.map((p) => (
-        <div
-          class="loose piece"
-          style={box(p.left, p.top, p.w, p.h, `--r:${p.deg}deg`)}
-          data-piece={p.id}
-          data-order={p.order}
-          data-link={p.link || undefined}
-        >
-          <button
-            class="polaroid piece-inner"
-            type="button"
-            aria-label={`${p.label}. Move it out or put it back.`}
-            aria-pressed="false"
+    <!-- The figure: six polaroids -->
+    <div class="figure" role="group" aria-label="Full-length photo of Darshan, cut into six polaroids">
+      {
+        pieces.map((p) => (
+          <div
+            class="loose piece"
+            style={box(p.left, p.top, p.w, p.h, `--r:${p.deg}deg`)}
+            data-piece={p.id}
+            data-order={p.order}
+            data-link={p.link || undefined}
           >
-            <span class="lift-shadow" />
-            <span class="slot" style={box(10, 10, p.pw, p.ph)}>
-              <Photo name={`body-${p.id}`} width={p.pw} height={p.ph} eager={eager} />
-            </span>
-          </button>
+            <button
+              class="polaroid piece-inner"
+              type="button"
+              aria-label={`${p.label}. Move it out or put it back.`}
+              aria-pressed="false"
+            >
+              <span class="lift-shadow" />
+              <span class="slot" style={box(10, 10, p.pw, p.ph)}>
+                <Photo name={`body-${p.id}`} width={p.pw} height={p.ph} eager={eager} />
+              </span>
+            </button>
+          </div>
+        ))
+      }
+    </div>
+
+    <!-- Pen notes -->
+    {
+      notes.map((n) => (
+        <div class="pen-note" data-link={n.link}>
+          <svg class="pen arrow" style={box(1345, n.arrowTop, 150, 24)} viewBox="0 0 150 24" aria-hidden="true">
+            <path class="arrow-shaft" d="M146 14C100 2 50 20 6 12" />
+            <path class="arrow-head" d="M20 3L5 12L20 21" />
+          </svg>
+          <p class="hand reveal abs note-text" style={box(1510, n.textTop) + 'font-size:56px'}>
+            {n.text}
+            {n.small && (
+              <>
+                <br />
+                <span style="font-size:24px">{n.small}</span>
+              </>
+            )}
+          </p>
         </div>
       ))
     }
   </div>
 
-  <!-- Pen notes -->
-  {
-    notes.map((n) => (
-      <div class="pen-note" data-link={n.link}>
-        <svg class="pen arrow" style={box(1345, n.arrowTop, 150, 24)} viewBox="0 0 150 24" aria-hidden="true">
-          <path class="arrow-shaft" d="M146 14C100 2 50 20 6 12" />
-          <path class="arrow-head" d="M20 3L5 12L20 21" />
-        </svg>
-        <p class="hand reveal abs note-text" style={box(1510, n.textTop) + 'font-size:56px'}>
-          {n.text}
-          {n.small && (
-            <>
-              <br />
-              <span style="font-size:24px">{n.small}</span>
-            </>
-          )}
-        </p>
-      </div>
-    ))
-  }
-
-  <button class="hand put-back js-only" type="button" style={box(112, 860)} hidden>
-    put him back together
-  </button>
+  <div class="place put-back-wrap" style={place(112, 860, undefined, undefined, { x: 20, y: 426, s: 0.6 })}>
+    <button class="hand put-back js-only" type="button" hidden>put him back together</button>
+  </div>
 </div>
 
 <style>
@@ -142,6 +146,13 @@ const notes = [
   }
   .body-form .form-line:focus-visible {
     outline-offset: 2px;
+  }
+
+  .body-art {
+    pointer-events: none !important;
+  }
+  .body-art > * {
+    pointer-events: auto;
   }
 
   .height-label {
@@ -177,7 +188,6 @@ const notes = [
   }
 
   .put-back {
-    position: absolute;
     font-size: 46px;
     padding: 4px 10px;
     text-decoration: underline;
@@ -186,5 +196,15 @@ const notes = [
   }
   .put-back:hover {
     color: var(--ballpoint-dark);
+  }
+
+  /* Phone: slightly heavier pen so it survives the shrink */
+  @media (max-aspect-ratio: 1/1) {
+    .arrow {
+      stroke-width: 5;
+    }
+    .ruler {
+      stroke-width: 4;
+    }
   }
 </style>

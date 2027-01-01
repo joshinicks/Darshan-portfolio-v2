@@ -1,6 +1,6 @@
 ---
 /* Stand-in for tabs that are built after the Body and Screen test review. */
-import { box } from '../../lib/geom';
+import { place } from '../../lib/geom';
 
 interface Props {
   title: string;
@@ -10,9 +10,19 @@ const { title, sheets } = Astro.props;
 ---
 
 <div>
-  <h2 class="title" style={box(110, 118)}>{title}</h2>
-  <p class="later-note">
+  <div class="place" style={place(110, 118, undefined, undefined, { x: 24, y: 50, s: 0.3 })}>
+    <h2 class="title">{title}</h2>
+  </div>
+  <p class="place later-note" style={place(118, 340, undefined, undefined, { x: 24, y: 130, s: 0.58, w: 600 })}>
     This tab is built after you’ve tried Body and Screen test.<br />
     Sheets planned here: {sheets.join(', ')}.
   </p>
 </div>
+
+<style>
+  @media (max-aspect-ratio: 1/1) {
+    .later-note {
+      white-space: normal;
+    }
+  }
+</style>
