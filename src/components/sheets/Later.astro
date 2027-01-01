@@ -1,0 +1,18 @@
+---
+/* Stand-in for tabs that are built after the Body and Screen test review. */
+import { box } from '../../lib/geom';
+
+interface Props {
+  title: string;
+  sheets: string[];
+}
+const { title, sheets } = Astro.props;
+---
+
+<div>
+  <h2 class="title" style={box(110, 118)}>{title}</h2>
+  <p class="later-note">
+    This tab is built after you’ve tried Body and Screen test.<br />
+    Sheets planned here: {sheets.join(', ')}.
+  </p>
+</div>

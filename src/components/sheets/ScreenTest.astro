@@ -1,0 +1,201 @@
+---
+/* Figma: V3 / 10 Screen test (5:1343) */
+import Photo from '../Photo.astro';
+import { box } from '../../lib/geom';
+
+interface Props {
+  eager?: boolean;
+}
+const { eager = false } = Astro.props;
+
+// Script lines, positions relative to the script page (Figma 5:1345).
+type Line = { text: string; left: number; top: number; bold?: boolean; beat?: number; action?: boolean };
+const lines: Line[] = [
+  { text: 'INT. CASTING ROOM — DAY', left: 60, top: 56, bold: true },
+  { text: 'A chair. A camera. He sits down.', left: 60, top: 112 },
+  { text: 'DIRECTOR (O.S.)', left: 290, top: 168, beat: 0 },
+  { text: 'Don’t act. Just look at me.', left: 210, top: 200, beat: 0 },
+  { text: 'He looks.', left: 60, top: 256, beat: 0, action: true },
+  { text: 'DIRECTOR (O.S.)', left: 290, top: 312, beat: 1 },
+  { text: 'Good. Now louder.', left: 210, top: 344, beat: 1 },
+  { text: 'He gets louder.', left: 60, top: 400, beat: 1, action: true },
+  { text: 'DIRECTOR (O.S.)', left: 290, top: 456, beat: 2 },
+  { text: 'Too much. Hide.', left: 210, top: 488, beat: 2 },
+  { text: 'He hides.', left: 60, top: 544, beat: 2, action: true },
+  { text: 'DIRECTOR (O.S.)', left: 290, top: 600, beat: 3 },
+  { text: 'Okay. You can go.', left: 210, top: 632, beat: 3 },
+  { text: 'He goes.', left: 60, top: 688, beat: 3, action: true },
+];
+
+// Courier Prime is 0.6em per character: 14.4 px at 24 px.
+const actionWidth = (t: string) => Math.round(t.length * 14.4) + 12;
+
+const circles = [242, 386, 530, 674];
+
+const photos = [
+  { name: 'screen-1-headshot', left: 920, top: 130, chip: [936, 146], num: [956.5, 148], alt: 'Beat 1: he looks at the camera' },
+  { name: 'screen-2-lollipop', left: 1385, top: 130, chip: [1401, 146], num: [1419, 148], alt: 'Beat 2: louder, laughing with a lollipop' },
+  { name: 'screen-3-hands', left: 920, top: 575, chip: [936, 591], num: [954, 593], alt: 'Beat 3: hiding behind his hands' },
+  { name: 'screen-4-back', left: 1385, top: 575, chip: [1401, 591], num: [1418, 593], alt: 'Beat 4: walking away, jacket off one shoulder' },
+];
+---
+
+<div class="screen-sheet" data-screen>
+  <div class="paper script" style={box(110, 130, 760, 870)}>
+    {
+      lines.map((l) => {
+        const cls = ['type', 'abs', 'script-line', { bold: l.bold, 'is-action': l.action }];
+        return l.beat !== undefined ? (
+          <button
+            type="button"
+            class:list={cls}
+            style={box(l.left, l.top)}
+            data-beat={l.beat}
+            aria-label={`${l.text} (go to beat ${l.beat + 1})`}
+          >
+            {l.text}
+          </button>
+        ) : (
+          <p class:list={cls} style={box(l.left, l.top)}>
+            {l.text}
+          </p>
+        );
+      })
+    }
+
+    {
+      lines
+        .filter((l) => l.action)
+        .map((l) => (
+          <svg
+            class="pen underline"
+            style={box(l.left - 6, l.top + 28, actionWidth(l.text), 12)}
+            viewBox={`0 0 ${actionWidth(l.text)} 12`}
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            data-underline={l.beat}
+          >
+            <path d={`M2 6 C${actionWidth(l.text) * 0.3} 3, ${actionWidth(l.text) * 0.65} 9, ${actionWidth(l.text) - 2} 5`} />
+          </svg>
+        ))
+    }
+
+    {
+      circles.map((top, i) => (
+        <button
+          type="button"
+          class="beat-num abs"
+          style={box(634, top - 2, 58, 54)}
+          data-beat={i}
+          aria-label={`Beat ${i + 1}`}
+        >
+          <svg class="pen pen-circle" viewBox="0 0 58 54" aria-hidden="true">
+            <!-- Figma "Pen Circle": 58 x 54 ellipse, 3 px stroke inside the edge -->
+            <path d="M29 1.5 A27.5 25.5 0 1 1 29 52.5 A27.5 25.5 0 1 1 29 1.5" />
+          </svg>
+          <span class="hand" aria-hidden="true">{i + 1}</span>
+        </button>
+      ))
+    }
+
+    <button class="hand action-btn js-only" type="button" style={box(60, 770)} aria-live="polite">
+      <span class="action-label">Action</span>
+      <svg class="pen" viewBox="0 0 170 14" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M3 8 C40 4 90 11 167 5" />
+      </svg>
+    </button>
+  </div>
+
+  {
+    photos.map((p, i) => (
+      <button
+        type="button"
+        class="shot abs"
+        style={box(p.left, p.top, 450, 425)}
+        data-beat={i}
+        data-shot={i}
+        aria-label={`${p.alt}. Go to beat ${i + 1}.`}
+      >
+        <Photo name={p.name} width={450} height={425} alt="" eager={eager} />
+        <svg class="chip" style={box(p.chip[0] - p.left, p.chip[1] - p.top, 60, 60)} viewBox="0 0 60 60" aria-hidden="true">
+          <circle cx="30" cy="30" r="30" />
+        </svg>
+        <span class="hand abs" style={box(p.num[0] - p.left, p.num[1] - p.top) + 'font-size:64px'} aria-hidden="true">
+          {i + 1}
+        </span>
+      </button>
+    ))
+  }
+</div>
+
+<style>
+  .script-line {
+    text-align: left;
+    cursor: pointer;
+  }
+  p.script-line {
+    cursor: default;
+  }
+  .script-line.bold {
+    font-weight: 700;
+  }
+  .script-line.is-current {
+    color: var(--ink);
+  }
+
+  .underline {
+    visibility: hidden;
+    stroke-width: 2.6;
+  }
+
+  .beat-num {
+    display: block;
+  }
+  .beat-num .pen-circle {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .beat-num .pen-circle path {
+    fill: transparent;
+    stroke-width: 3;
+  }
+  .beat-num .hand {
+    position: absolute;
+    left: 16px;
+    top: 2px;
+    font-size: 64px;
+  }
+  .beat-num.is-on .pen-circle path {
+    fill: var(--ballpoint);
+  }
+  .beat-num.is-on .hand {
+    color: var(--paper);
+  }
+
+  .action-btn {
+    position: absolute;
+    font-size: 64px;
+    padding: 0 6px 10px;
+  }
+  .action-btn .pen {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 14px;
+  }
+  .action-btn:hover {
+    color: var(--ballpoint-dark);
+  }
+
+  .shot {
+    overflow: hidden;
+    display: block;
+  }
+  .shot .chip {
+    position: absolute;
+    fill: var(--paper);
+  }
+</style>

@@ -1,0 +1,74 @@
+---
+/* Figma: V3 / 12 Your notes (5:1405) */
+import Photo from '../Photo.astro';
+import { rotBox, box } from '../../lib/geom';
+
+const fields = [
+  { id: 'first-thought', label: 'First thought' },
+  { id: 'the-walk', label: 'The walk' },
+  { id: 'direction', label: 'Direction' },
+  { id: 'best-look', label: 'Best look' },
+  { id: 'good-for', label: 'Good for' },
+  { id: 'call-him-on', label: 'Call him on' },
+];
+
+const pol = rotBox(120, 117.66, 668.926, 861.824, 640, 840, -2);
+---
+
+<div data-notes>
+  <div class="loose notes-polaroid" style={box(pol.left, pol.top, pol.w, pol.h, `--r:${pol.deg}deg`)}>
+    <div class="polaroid" style="box-shadow:0 8px 9px rgb(0 0 0 / .25)">
+      <span class="slot" style="inset:18px 18px 72px 18px">
+        <Photo name="notes-back" width={604} height={750} alt="From behind, jacket slipping off his shoulders" />
+      </span>
+      <p class="hand abs" style="left:20px;bottom:60px;transform:translateY(100%);font-size:38px">
+        he’s left the room. be honest.
+      </p>
+    </div>
+  </div>
+
+  <form class="paper notes-page" style={box(860, 130, 940, 870)} data-notes-form onsubmit="return false">
+    <h2 class="title" style={box(44, 30) + 'font-size:110px;line-height:.95'}>Your notes</h2>
+    <div class="form" style={box(50, 190)}>
+      {
+        fields.map((f) => (
+          <label class="form-line" style="width:840px;height:68px">
+            <span class="label">{f.label}</span>
+            <input class="note-input hand" name={f.id} type="text" autocomplete="off" spellcheck="false" />
+          </label>
+        ))
+      }
+    </div>
+    <label class="abs type" for="notes-else" style={box(50, 630) + 'font-size:20px;line-height:1.35'}>Anything else</label>
+    <textarea id="notes-else" class="note-area hand" name="anything-else" rows="3" style={box(50, 650, 840, 174)}></textarea>
+  </form>
+</div>
+
+<style>
+  .note-input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    font-size: 42px;
+    padding: 10px 0 0;
+  }
+  .note-input:focus,
+  .note-area:focus {
+    outline: none;
+    background: rgb(36 56 184 / 0.05);
+  }
+  .note-area {
+    position: absolute;
+    border: 0;
+    resize: none;
+    font-size: 42px;
+    line-height: 58px;
+    padding: 0;
+    /* The three ruled lines from the design at 700, 758 and 816 */
+    background: linear-gradient(to bottom, transparent 49px, var(--ink) 49px, var(--ink) 50px, transparent 50px) 0 0 / 100% 58px repeat-y;
+    color: var(--ballpoint);
+    overflow: hidden;
+  }
+</style>

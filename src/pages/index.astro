@@ -1,0 +1,122 @@
+---
+import '@fontsource/xanh-mono/400.css';
+import '@fontsource/courier-prime/400.css';
+import '@fontsource/courier-prime/700.css';
+import '@fontsource/reenie-beanie/400.css';
+import '../styles/global.css';
+
+import Body from '../components/sheets/Body.astro';
+import Digitals from '../components/sheets/Digitals.astro';
+import ScreenTest from '../components/sheets/ScreenTest.astro';
+import SixteenFaces from '../components/sheets/SixteenFaces.astro';
+import YourNotes from '../components/sheets/YourNotes.astro';
+import Later from '../components/sheets/Later.astro';
+
+/*
+ * Five tabs, each a folder sheet. A tab can hold a small stack of pages.
+ * Links: #body, #body/digitals, #screen-test/sixteen-faces, ...
+ * Prototype scope: Body and Screen test are built; the others are stand-ins.
+ */
+const tabs = [
+  { id: 'cover', label: 'Cover', pages: [{ id: 'cover', label: 'Cover' }] },
+  {
+    id: 'body',
+    label: 'Body',
+    pages: [
+      { id: 'body', label: 'Body' },
+      { id: 'digitals', label: 'Digitals' },
+    ],
+  },
+  { id: 'looks', label: 'Looks', pages: [{ id: 'looks', label: 'Looks' }] },
+  {
+    id: 'screen-test',
+    label: 'Screen test',
+    pages: [
+      { id: 'screen-test', label: 'Screen test' },
+      { id: 'sixteen-faces', label: 'Sixteen faces' },
+      { id: 'notes', label: 'Your notes' },
+    ],
+  },
+  { id: 'contact', label: 'Contact', pages: [{ id: 'contact', label: 'Contact' }] },
+];
+
+const DEFAULT_TAB = 'body';
+const href = (tab: string, page: string) => (tab === page ? `#${tab}` : `#${tab}/${page}`);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Darshan Mahanubhav · Casting file</title>
+    <meta name="description" content="Casting file for Darshan Mahanubhav, model, Mumbai." />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <main class="desk">
+      <h1 class="visually-hidden">Darshan Mahanubhav, casting file</h1>
+      <div class="stage" data-stage>
+        {
+          tabs.map((t, ti) => (
+            <section
+              class:list={['folder-sheet', { 'is-active is-shown': t.id === DEFAULT_TAB }]}
+              id={`sheet-${t.id}`}
+              data-tab={t.id}
+              aria-labelledby={`tab-${t.id}`}
+              style={`z-index:${t.id === DEFAULT_TAB ? 10 : ti + 1}`}
+            >
+              <div class="panel" />
+              <a
+                class="tab"
+                id={`tab-${t.id}`}
+                href={`#${t.id}`}
+                style={`left:${90 + ti * 240}px`}
+                aria-current={t.id === DEFAULT_TAB ? 'page' : undefined}
+              >
+                {t.label}
+              </a>
+
+              {t.pages.map((p, pi) => (
+                <div
+                  class:list={['page', { 'is-current': pi === 0 }]}
+                  id={`page-${p.id}`}
+                  data-page={p.id}
+                  aria-label={p.label}
+                  role="region"
+                >
+                  {p.id === 'body' && <Body eager />}
+                  {p.id === 'digitals' && <Digitals />}
+                  {p.id === 'screen-test' && <ScreenTest />}
+                  {p.id === 'sixteen-faces' && <SixteenFaces />}
+                  {p.id === 'notes' && <YourNotes />}
+                  {p.id === 'cover' && <Later title="Casting file" sheets={['Cover']} />}
+                  {p.id === 'looks' && (
+                    <Later title="Looks" sheets={['Looks', 'Suede', 'Leather', 'Yellow', 'Yellow again', 'Headphones']} />
+                  )}
+                  {p.id === 'contact' && <Later title="Contact" sheets={['Comp card', 'Contact']} />}
+                </div>
+              ))}
+
+              {t.pages.length > 1 && (
+                <nav class="pager" aria-label={`Sheets in ${t.label}`}>
+                  <a class="pager-step" data-step="-1" href={href(t.id, t.pages[0].id)} aria-label="Previous sheet">←</a>
+                  {t.pages.map((p, pi) => (
+                    <a href={href(t.id, p.id)} data-pager={p.id} aria-current={pi === 0 ? 'page' : undefined}>
+                      {p.label}
+                    </a>
+                  ))}
+                  <a class="pager-step" data-step="1" href={href(t.id, t.pages[1].id)} aria-label="Next sheet">→</a>
+                </nav>
+              )}
+            </section>
+          ))
+        }
+      </div>
+    </main>
+
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>

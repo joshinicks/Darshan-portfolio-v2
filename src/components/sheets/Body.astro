@@ -1,0 +1,190 @@
+---
+/* Figma: V3 / 02 Body (5:1189) */
+import Photo from '../Photo.astro';
+import { rotBox, box } from '../../lib/geom';
+
+interface Props {
+  eager?: boolean;
+}
+const { eager = false } = Astro.props;
+
+const rows: { label: string; value: string; link?: string }[] = [
+  { label: 'Height', value: '6′0″ / 183 cm' },
+  { label: 'Chest', value: '42″', link: 'chest' },
+  { label: 'Waist', value: '32″', link: 'waist' },
+  { label: 'Shoe', value: 'EU 44–44.5 / UK 10', link: 'shoe' },
+  { label: 'Hair', value: 'Black' },
+  { label: 'Eyes', value: 'Brown' },
+  { label: 'Age', value: '25' },
+  { label: 'Based in', value: 'Mumbai' },
+];
+
+// DOM order follows the Figma layer order (later = on top).
+// `order` is the build order: feet, legs, torso, head.
+const pieces = [
+  { id: 'legs-left', label: 'Legs, left', link: 'waist', order: 1, ...rotBox(896.57, 540, 199.99, 262.373, 195.5, 259, 1), pw: 175.5, ph: 221 },
+  { id: 'legs-right', label: 'Legs, right', link: 'waist', order: 2, ...rotBox(1094.14, 535.22, 201.77, 263.699, 195.5, 259, -1.4), pw: 175.5, ph: 221 },
+  { id: 'feet', label: 'Feet', link: 'shoe', order: 0, ...rotBox(939.11, 785.64, 315.65, 232.141, 312.5, 227.8, -0.8), pw: 292.5, ph: 189.8 },
+  { id: 'torso-left', label: 'Torso, left', link: 'chest', order: 3, ...rotBox(870.38, 294.12, 231.283, 258.297, 224.75, 252.5, -1.5), pw: 204.75, ph: 214.5 },
+  { id: 'torso-right', label: 'Torso, right', link: 'chest', order: 4, ...rotBox(1090.31, 300, 229.989, 257.151, 224.75, 252.5, 1.2), pw: 204.75, ph: 214.5 },
+  { id: 'head', label: 'Head', link: '', order: 5, ...rotBox(981.96, 108, 210.598, 212.302, 205.25, 207, 1.5), pw: 185.25, ph: 169 },
+];
+
+// Height ruler: 890 px tall, a tick every 44.4 px, long tick every fifth.
+const RULER_LEFT = 755;
+const RULER_TOP = 125;
+const ticks = Array.from({ length: 21 }, (_, i) => {
+  const y = +(130 + 44.4 * i + 1 - RULER_TOP).toFixed(1);
+  const len = i % 5 === 0 ? 26 : 12;
+  return { y, len };
+}).reverse(); // bottom first, so they appear as the ruler grows
+
+const notes = [
+  { link: 'chest', arrowTop: 397, textTop: 385, text: 'chest 42″' },
+  { link: 'waist', arrowTop: 542, textTop: 530, text: 'waist 32″' },
+  { link: 'shoe', arrowTop: 892, textTop: 880, text: 'shoe UK 10', small: '(UK what that means)' },
+];
+---
+
+<div class="body-sheet" data-body>
+  <h2 class="title" style={box(110, 118)}>Body</h2>
+
+  <dl class="form body-form" style={box(120, 345)}>
+    {
+      rows.map((r) => (
+        <div
+          class:list={['form-line', { 'is-linkable': r.link }]}
+          style="width:440px;height:58px"
+          data-link={r.link}
+          tabindex={r.link ? 0 : undefined}
+        >
+          <dt>{r.label}</dt>
+          <dd>{r.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  <!-- Height ruler, drawn bottom to top -->
+  <svg
+    class="pen ruler"
+    style={box(RULER_LEFT, RULER_TOP, 40, 900)}
+    viewBox="0 0 40 900"
+    aria-hidden="true"
+  >
+    <path class="ruler-line" d="M6 895 V5" />
+    {ticks.map((t) => <path class="ruler-tick" d={`M7 ${t.y} H${7 + t.len}`} />)}
+  </svg>
+  <div class="abs height-label" style={box(650, 390, 46, 170)}>
+    <p class="hand reveal">height 6′0″</p>
+  </div>
+
+  <!-- The figure: six polaroids -->
+  <div class="figure" aria-label="Full-length photo of Darshan, cut into six polaroids" role="group">
+    {
+      pieces.map((p) => (
+        <div
+          class="loose piece"
+          style={box(p.left, p.top, p.w, p.h, `--r:${p.deg}deg`)}
+          data-piece={p.id}
+          data-order={p.order}
+          data-link={p.link || undefined}
+        >
+          <button
+            class="polaroid piece-inner"
+            type="button"
+            aria-label={`${p.label}. Move it out or put it back.`}
+            aria-pressed="false"
+          >
+            <span class="lift-shadow" />
+            <span class="slot" style={box(10, 10, p.pw, p.ph)}>
+              <Photo name={`body-${p.id}`} width={p.pw} height={p.ph} eager={eager} />
+            </span>
+          </button>
+        </div>
+      ))
+    }
+  </div>
+
+  <!-- Pen notes -->
+  {
+    notes.map((n) => (
+      <div class="pen-note" data-link={n.link}>
+        <svg class="pen arrow" style={box(1345, n.arrowTop, 150, 24)} viewBox="0 0 150 24" aria-hidden="true">
+          <path class="arrow-shaft" d="M146 14C100 2 50 20 6 12" />
+          <path class="arrow-head" d="M20 3L5 12L20 21" />
+        </svg>
+        <p class="hand reveal abs note-text" style={box(1510, n.textTop) + 'font-size:56px'}>
+          {n.text}
+          {n.small && (
+            <>
+              <br />
+              <span style="font-size:24px">{n.small}</span>
+            </>
+          )}
+        </p>
+      </div>
+    ))
+  }
+
+  <button class="hand put-back js-only" type="button" style={box(112, 860)} hidden>
+    put him back together
+  </button>
+</div>
+
+<style>
+  .body-form .form-line.is-linkable {
+    cursor: default;
+    transition: background-color 0.2s;
+  }
+  .body-form .form-line.is-linked {
+    background: rgb(36 56 184 / 0.08);
+  }
+  .body-form .form-line:focus-visible {
+    outline-offset: 2px;
+  }
+
+  .height-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .height-label p {
+    font-size: 46px;
+    transform: rotate(-90deg);
+  }
+
+  .piece .polaroid {
+    cursor: grab;
+    touch-action: none;
+  }
+  .piece .polaroid:active {
+    cursor: grabbing;
+  }
+
+  .arrow {
+    stroke-width: 3;
+  }
+  .pen-note .note-text {
+    transition: color 0.2s;
+  }
+  .pen-note.is-linked .note-text {
+    color: var(--ballpoint-dark);
+  }
+  .pen-note.is-linked .pen {
+    stroke: var(--ballpoint-dark);
+    stroke-width: 4;
+  }
+
+  .put-back {
+    position: absolute;
+    font-size: 46px;
+    padding: 4px 10px;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+  .put-back:hover {
+    color: var(--ballpoint-dark);
+  }
+</style>

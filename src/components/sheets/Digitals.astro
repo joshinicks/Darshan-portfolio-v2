@@ -1,0 +1,41 @@
+---
+/* Figma: V3 / 03 Digitals (5:1252) */
+import Photo from '../Photo.astro';
+import { box } from '../../lib/geom';
+
+const shots = [
+  { name: 'digitals-front', caption: 'front', alt: 'Full length, front, by a carved wooden door' },
+  { name: 'digitals-close', caption: 'close', alt: 'Close-up headshot' },
+  { name: 'digitals-back', caption: 'back', alt: 'From behind, jacket off one shoulder' },
+  { name: 'digitals-side', caption: 'side, nearly', alt: 'Black and white, nearly side on' },
+];
+---
+
+<div data-digitals>
+  <h2 class="title" style={box(110, 118) + 'line-height:.95'}>Digitals</h2>
+  <p class="abs digitals-copy" style={box(860, 170)}>
+    Front, close, back, side.<br />I think you got everything you need.
+  </p>
+
+  <div class="paper digitals-sheet" style={box(110, 330, 1700, 670)}>
+    {
+      shots.map((s, i) => (
+        <figure>
+          <span class="slot" style={box(28 + i * 418, 28, 390, 540)}>
+            <Photo name={s.name} width={390} height={540} alt={s.alt} />
+          </span>
+          <figcaption class="hand reveal abs" style={box(34 + i * 418, 590) + 'font-size:56px;line-height:.95'}>
+            {s.caption}
+          </figcaption>
+        </figure>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .digitals-copy {
+    font: 400 22px/1.35 var(--mono);
+    white-space: nowrap;
+  }
+</style>

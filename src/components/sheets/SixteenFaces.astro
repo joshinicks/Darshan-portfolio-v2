@@ -1,0 +1,53 @@
+---
+/* Figma: V3 / 11 Sixteen faces (5:1380) */
+import Photo from '../Photo.astro';
+import { rotBox, box } from '../../lib/geom';
+
+const names = [
+  'headshot', 'lollipop', 'green', 'hands',
+  'dance', 'sit', 'bwface', 'bus',
+  'hermes', 'palm', 'lean', 'door',
+  'yard2', 'chair', 'wall', 'floor',
+];
+
+const strips = [
+  rotBox(674.64, 122, 261.321, 884.159, 246, 880, 1),
+  rotBox(975, 136.57, 258.263, 883.349, 246, 880, -0.8),
+  rotBox(1250.78, 126, 255.202, 882.528, 246, 880, 0.6),
+  rotBox(1545, 130.85, 264.375, 884.959, 246, 880, -1.2),
+];
+---
+
+<div data-faces>
+  <h2 class="title" style={box(110, 128) + 'font-size:150px;line-height:.95'}>Sixteen<br />faces</h2>
+  <p class="abs faces-copy" style={box(118, 450)}>
+    Four strips from<br />the photobooth.<br />No two the same.
+  </p>
+  <div class="abs" style={box(118, 621.53, 355.5, 75.4) + 'display:flex;align-items:center;justify-content:center'}>
+    <p class="hand reveal" style="font-size:60px;line-height:.95;transform:rotate(-3deg)">keep all of them</p>
+  </div>
+
+  {
+    strips.map((s, si) => (
+      <div class="loose strip" style={box(s.left, s.top, s.w, s.h, `--r:${s.deg}deg`)}>
+        <div class="polaroid strip-inner" style="box-shadow:var(--shadow-paper)">
+          {[0, 1, 2, 3].map((k) => {
+            const n = si * 4 + k;
+            return (
+              <span class="slot" style={box(16, 16 + k * 214, 214, 204)}>
+                <Photo name={`faces-${String(n + 1).padStart(2, '0')}-${names[n]}`} width={214} height={204} />
+              </span>
+            );
+          })}
+        </div>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .faces-copy {
+    font: 400 24px/1.35 var(--mono);
+    white-space: nowrap;
+  }
+</style>
