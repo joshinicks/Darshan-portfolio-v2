@@ -1,0 +1,92 @@
+---
+/* Figma: V3 / 01 Cover (5:1174) */
+import Loose from '../Loose.astro';
+import Clip from '../Clip.astro';
+import Stamp from '../Stamp.astro';
+import { place } from '../../lib/geom';
+
+const rows = [
+  ['Name', 'Darshan Mahanubhav'],
+  ['Age', '25'],
+  ['Based in', 'Mumbai'],
+  ['Photography', 'divyarekar'],
+];
+---
+
+<div class="cover-sheet" data-cover>
+  <h2 class="cover-title">
+    <span class="place" style={place(110, 130, undefined, undefined, { x: 20, y: 52, s: 0.28 })}>Casting</span>
+    <span class="place is-italic" style={place(110, 366, undefined, undefined, { x: 20, y: 118, s: 0.28 })}>file</span>
+  </h2>
+
+  <div class="place" style={place(120, 720, 800, 260, { x: 14, y: 572, w: 372, h: 140 })}>
+    <dl class="paper fill cover-label" data-paper>
+      {
+        rows.map(([l, v]) => (
+          <div class="form-line cover-line">
+            <dt>{l}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+
+  <Loose
+    bb={[1010, 135.65, 584.05, 690.849]}
+    w={520}
+    h={640}
+    deg={-6}
+    photo="cover-lean"
+    alt="Darshan leaning on a stone wall in a black leather jacket"
+    m={{ x: 50, y: 230, s: 0.4 }}
+    eager
+  />
+  <Loose
+    bb={[1158.99, 250, 618.878, 746.144]}
+    w={560}
+    h={700}
+    deg={5}
+    photo="cover-green"
+    alt="Darshan in sunglasses against a green backdrop, hand in his hair"
+    caption="My first look"
+    m={{ x: 150, y: 280, s: 0.4 }}
+    class="cover-front"
+    eager
+  />
+  <Clip bb={[1489.54, 205, 54.291, 123.378]} deg={5} m={{ x: 272.5, y: 253.4, s: 0.4 }} />
+  <Stamp bb={[590, 559.06, 425.365, 136.3]} deg={-7} m={{ x: 130, y: 178, s: 0.45 }} />
+</div>
+
+<style>
+  .cover-title .place {
+    font: 400 264px/0.92 var(--serif);
+    letter-spacing: -0.06em;
+    white-space: nowrap;
+  }
+  .cover-title .is-italic {
+    font-style: italic;
+  }
+
+  .cover-label {
+    padding: 30px 36px;
+  }
+  .cover-line {
+    width: 728px;
+    height: 48px;
+  }
+
+  @media (max-aspect-ratio: 1/1) {
+    .cover-label {
+      padding: 12px 16px;
+    }
+    .cover-line {
+      width: 340px;
+      height: 29px;
+      font-size: 13px;
+    }
+    .cover-line dt {
+      width: 110px;
+    }
+  }
+</style>

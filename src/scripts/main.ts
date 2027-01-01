@@ -10,10 +10,11 @@
  * Loose items land after it, the first time only.
  * Interruptions: one timeline at a time. A new step finishes the running one instantly.
  */
-import { gsap, PAPER, paperIn, penWrite, polaroidDrop, reducedMotion } from './motion';
+import { gsap, PAPER, paperIn, penWrite, polaroidDrop, stampHit, reducedMotion } from './motion';
 import { Observer } from 'gsap/Observer';
 import { initBody } from './body';
 import { initScreenTest } from './screen-test';
+import { initContact } from './contact';
 
 gsap.registerPlugin(Observer);
 
@@ -34,7 +35,9 @@ sheets.forEach((_, tab) =>
   pagesOf(tab).forEach((p) => line.push({ tab, page: p.dataset.page!, label: p.dataset.label || p.dataset.page! })),
 );
 const indexOf = (tab: string, page: string) => line.findIndex((s) => s.tab === tab && s.page === page);
-const hashFor = (s: Stop) => (s.tab === s.page ? `#${s.tab}` : `#${s.tab}/${s.page}`);
+const firstPage = (tab: string) => pagesOf(tab)[0].dataset.page!;
+// A tab's first sheet is just #tab; the others are #tab/sheet.
+const hashFor = (s: Stop) => (s.page === firstPage(s.tab) ? `#${s.tab}` : `#${s.tab}/${s.page}`);
 
 // ---------- Per-sheet behaviour ----------
 const landings = new Map<string, Landing>();
@@ -50,6 +53,42 @@ if (screenApi) {
   landings.set('screen-test', screenApi.landing);
   leaveHooks.set('screen-test', screenApi.leave); // scrolling away cuts a running take
 }
+
+// Cover: two polaroids land, the clip slides on, FOR CASTING gets stamped,
+// then the front polaroid develops from pale brown to full colour.
+landings.set('cover', () => {
+  const root = document.querySelector<HTMLElement>('[data-cover]')!;
+  const page = root.closest('.page');
+  const tl = gsap.timeline();
+  const front = root.querySelector('.cover-front .slot')!;
+  tl.set(front, { filter: 'sepia(0.85) saturate(0.35) brightness(1.3) contrast(0.7)' });
+  tl.add(paperIn(root.querySelector('[data-paper]')!), 0);
+  tl.add(polaroidDrop(root.querySelectorAll('[data-drop]')), 0.1);
+  tl.from(root.querySelector('[data-clip]'), { y: -70, autoAlpha: 0, duration: 0.45, ease: 'power3.out' }, '-=0.15');
+  tl.add(stampHit(root.querySelector('[data-stamp]')!, page), '+=0.05');
+  tl.to(front, { filter: 'sepia(0) saturate(1) brightness(1) contrast(1)', duration: 2.4, ease: 'power1.inOut', clearProps: 'filter' }, '+=0.1');
+  return tl;
+});
+
+// Every other sheet: paper slides in, polaroids drop, clips slide on, pen writes.
+function standardLanding(root: Element) {
+  const tl = gsap.timeline();
+  const papers = root.querySelectorAll('[data-paper]');
+  const drops = root.querySelectorAll('[data-drop]');
+  const clips = root.querySelectorAll('[data-clip]');
+  const pens = root.querySelectorAll('[data-pen]');
+  if (papers.length) tl.add(paperIn(papers), 0);
+  if (drops.length) tl.add(polaroidDrop(drops), 0.05);
+  if (clips.length) tl.from(clips, { y: -60, autoAlpha: 0, duration: 0.4, ease: 'power3.out' }, '-=0.15');
+  if (pens.length) tl.add(penWrite(pens), '-=0.1');
+  return tl;
+}
+for (const id of ['looks', 'suede', 'leather', 'yellow', 'again', 'headphones', 'comp-card', 'contact']) {
+  landings.set(id, () => standardLanding(document.querySelector(`[data-page="${id}"]`)!));
+}
+
+const contactEl = document.querySelector<HTMLElement>('[data-contact]');
+if (contactEl) initContact(contactEl);
 
 landings.set('digitals', () => {
   const root = document.querySelector('[data-digitals]')!;
@@ -254,7 +293,7 @@ const step = (dir: 1 | -1) => goTo(indexOf(activeTab, currentPage.get(activeTab)
 
 function parseHash() {
   const [tab, page] = location.hash.replace(/^#/, '').split('/');
-  return sheets.has(tab) ? { tab, page: page || tab } : null;
+  return sheets.has(tab) ? { tab, page: page || firstPage(tab) } : null;
 }
 
 // Tabs and other links change the hash.
@@ -272,7 +311,7 @@ stage.querySelectorAll<HTMLAnchorElement>('.tab').forEach((a) => {
     const tab = a.getAttribute('href')!.slice(1);
     if (location.hash === `#${tab}`) {
       e.preventDefault();
-      go(tab, tab);
+      go(tab, firstPage(tab));
     }
   });
 });
@@ -389,4 +428,4 @@ if (!CSS.supports('width', 'calc(1px * tan(atan2(1px, 1px)))')) {
 // Start: the sheet in the link, or the Cover.
 const start = parseHash();
 if (start) markMoved();
-go(start?.tab ?? activeTab, start?.page ?? activeTab, { initial: true });
+go(start?.tab ?? activeTab, start?.page ?? firstPage(activeTab), { initial: true });

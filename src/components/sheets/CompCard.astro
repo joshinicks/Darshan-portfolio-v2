@@ -1,0 +1,103 @@
+---
+/* Figma: V3 / 13 Comp card (5:1421). Front and back, sized for 5.5 × 8.5 inches. */
+import Photo from '../Photo.astro';
+import { rotBox, box, place } from '../../lib/geom';
+
+const front = rotBox(640, 116.17, 583.138, 883.641, 565, 872, -1.2);
+const back = rotBox(1234.78, 128, 580.132, 881.728, 565, 872, 1);
+
+const backPhotos = [
+  { name: 'comp-lean', x: 20, y: 20, alt: 'Leaning on a stone wall' },
+  { name: 'comp-dance', x: 287, y: 20, alt: 'Dancing, headphones on' },
+  { name: 'comp-think', x: 20, y: 320, alt: 'Yellow shirt, hand to chin' },
+  { name: 'comp-reach', x: 287, y: 320, alt: 'Full length, suede jacket' },
+];
+const stats = [
+  ['Height', '6′0″ / 183 cm'],
+  ['Chest', '42″'],
+  ['Waist', '32″'],
+  ['Shoe', 'EU 44–44.5 / UK 10'],
+  ['Hair', 'Black'],
+  ['Eyes', 'Brown'],
+];
+---
+
+<div data-comp>
+  <div class="place" style={place(110, 128, undefined, undefined, { x: 24, y: 50, s: 0.3 })}>
+    <h2 class="title" style="font-size:150px;line-height:.95">Comp<br />card</h2>
+  </div>
+  <p class="place comp-copy" style={place(118, 450, undefined, undefined, { x: 24, y: 146, s: 0.58 })}>
+    Front and back.<br />Sized for 5.5 × 8.5 inches.
+  </p>
+
+  <!-- Front -->
+  <div class="place" style={place(front.left, front.top, 565, 872, { x: 14, y: 196, s: 0.4 })}>
+    <div class="loose fill" style="--r:-1.2deg">
+      <div class="polaroid comp-card" data-drop>
+        <span class="slot" style={box(0, 0, 565, 730)}>
+          <Photo name="comp-headshot" width={565} height={730} alt="Headshot, leather jacket" />
+        </span>
+        <p class="comp-name abs" style={box(28, 742)}>Darshan<br />Mahanubhav</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Back -->
+  <div class="place" style={place(back.left, back.top, 565, 872, { x: 160, y: 388, s: 0.4 })}>
+    <div class="loose fill" style="--r:1deg">
+      <div class="polaroid comp-card" data-drop>
+        {
+          backPhotos.map((p) => (
+            <span class="slot" style={box(p.x, p.y, 258, 290)}>
+              <Photo name={p.name} width={258} height={290} alt={p.alt} />
+            </span>
+          ))
+        }
+        <dl class="comp-stats abs" style={box(24, 634)}>
+          {
+            stats.map(([l, v]) => (
+              <div>
+                <dt>{l}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="comp-side abs" style={box(400, 634)}>Mumbai<br />@darrrxan</p>
+        <p class="comp-side abs" style={box(24, 822)}>darshanmahanubhav9@gmail.com</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .comp-copy {
+    font: 400 24px/1.35 var(--mono);
+    white-space: nowrap;
+  }
+  .comp-card {
+    box-shadow: var(--shadow-paper);
+  }
+  .comp-name {
+    font: 400 58px/0.96 var(--serif);
+    letter-spacing: -0.05em;
+    white-space: nowrap;
+  }
+  .comp-stats {
+    font: 400 19px/1.45 var(--mono);
+  }
+  .comp-stats div {
+    display: flex;
+  }
+  .comp-stats dt {
+    width: 94px;
+  }
+  .comp-stats dd {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .comp-side {
+    font: 700 19px/1.45 var(--mono);
+    white-space: nowrap;
+  }
+</style>

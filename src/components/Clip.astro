@@ -1,0 +1,33 @@
+---
+/* Figma component "Paper Clip": 44 x 120 wire, placed by its rotated bounding box. */
+import { rotBox, place, type Phone } from '../lib/geom';
+
+interface Props {
+  bb: [number, number, number, number];
+  deg: number;
+  m: Phone;
+}
+const { bb, deg, m } = Astro.props;
+const b = rotBox(bb[0], bb[1], bb[2], bb[3], 44, 120, deg);
+---
+
+<div class="place clip" style={place(b.left, b.top, 44, 120, m)} aria-hidden="true">
+  <svg class="clip-wire" style={`transform:rotate(${deg}deg)`} width="44" height="120" viewBox="0 0 44 120" data-clip>
+    <path
+      d="M12 34V92C12 94.6522 13.0536 97.1957 14.9289 99.0711C16.8043 100.946 19.3478 102 22 102C24.6522 102 27.1957 100.946 29.0711 99.0711C30.9464 97.1957 32 94.6522 32 92V22C32 18.287 30.525 14.726 27.8995 12.1005C25.274 9.475 21.713 8 18 8C14.287 8 10.726 9.475 8.1005 12.1005C5.475 14.726 4 18.287 4 22V96C4 100.774 5.89642 105.352 9.27208 108.728C12.6477 112.104 17.2261 114 22 114C26.7739 114 31.3523 112.104 34.7279 108.728C38.1036 105.352 40 100.774 40 96V34"
+      stroke-width="4"
+      stroke-linecap="round"
+      stroke="#1B1B1A"
+      fill="none"></path>
+  </svg>
+</div>
+
+<style>
+  .clip {
+    z-index: 5;
+  }
+  .clip-wire {
+    display: block;
+    overflow: visible;
+  }
+</style>

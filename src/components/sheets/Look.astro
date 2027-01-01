@@ -1,0 +1,194 @@
+---
+/*
+ * Figma: V3 / 05–09, the five look sheets.
+ *   suede       05 Look 1, suede       (5:1281)
+ *   leather     06 Look 2, leather     (5:1297)
+ *   yellow      07 Look 3, yellow      (5:1313)
+ *   again       08 Look 3, again       (5:1329)
+ *   headphones  09 Look 4, headphones  (5:1336)
+ * Items are listed in Figma layer order (later = on top).
+ */
+import Loose from '../Loose.astro';
+import Clip from '../Clip.astro';
+import Photo from '../Photo.astro';
+import { rotBox, box, place, type Phone } from '../../lib/geom';
+
+interface Props {
+  look: 'suede' | 'leather' | 'yellow' | 'again' | 'headphones';
+}
+const { look } = Astro.props;
+
+type Item = {
+  kind?: 'polaroid' | 'swatch' | 'taped';
+  bb: [number, number, number, number];
+  w: number;
+  h: number;
+  deg: number;
+  photo: string;
+  alt: string;
+  caption?: string;
+  tape?: number;
+  m: Phone;
+};
+type Note = { text: string; x: number; y: number; size: number; deg?: number; bb?: [number, number, number, number]; m: Phone };
+type ClipT = { bb: [number, number, number, number]; deg: number; m: Phone };
+
+const TITLE_M = { x: 24, y: 50, s: 0.376 };
+
+// Phone position for a clip that sits on an item: keep its offset from that item.
+function clipOn(item: Item, clipBb: [number, number, number, number], deg: number): ClipT {
+  const it = rotBox(item.bb[0], item.bb[1], item.bb[2], item.bb[3], item.w, item.h, item.deg);
+  const c = rotBox(clipBb[0], clipBb[1], clipBb[2], clipBb[3], 44, 120, deg);
+  const s = item.m.s ?? 1;
+  return { bb: clipBb, deg, m: { x: item.m.x + (c.left - it.left) * s, y: item.m.y + (c.top - it.top) * s, s } };
+}
+
+let title = '';
+let items: Item[] = [];
+let notes: Note[] = [];
+let clips: ClipT[] = [];
+
+if (look === 'suede') {
+  title = 'Suede';
+  const reach: Item = { bb: [926.5, 150, 502.851, 663.721], w: 470, h: 640, deg: 3, photo: 'look1-reach', alt: 'Full length in the suede jacket, reaching down', caption: 'full length', m: { x: 16, y: 430, s: 0.38 } };
+  items = [
+    { bb: [110, 307.92, 877.544, 686.458], w: 850, h: 650, deg: -2.5, photo: 'look1-arms', alt: 'Arms out wide in the brown suede jacket', caption: 'loves this jacket more than we do', m: { x: 20, y: 138, s: 0.4 } },
+    reach,
+    { kind: 'swatch', bb: [1510, 130.58, 279.258, 279.258], w: 270, h: 270, deg: -2, photo: 'look1-suede', alt: 'Close-up of the suede', caption: 'suede', m: { x: 256, y: 425, s: 0.36 } },
+    { kind: 'swatch', bb: [1500.58, 430, 279.258, 279.258], w: 270, h: 270, deg: 2, photo: 'look1-lining', alt: 'Close-up of the check lining', caption: 'check lining', m: { x: 256, y: 530, s: 0.36 } },
+    { kind: 'swatch', bb: [1510, 712.93, 276.975, 276.975], w: 270, h: 270, deg: -1.5, photo: 'look1-trousers', alt: 'Close-up of the wide trousers', caption: 'wide trousers', m: { x: 256, y: 635, s: 0.36 } },
+  ];
+  clips = [clipOn(reach, [1173.72, 100, 50.22, 122.138], 3)];
+  notes = [{ text: 'same jacket, no chair', x: 985, y: 835.31, bb: [985, 835.31, 422.593, 67.66], size: 56, deg: -2, m: { x: 14, y: 688, s: 0.5 } }];
+}
+
+if (look === 'leather') {
+  title = 'Leather';
+  items = [
+    { kind: 'taped', bb: [120, 331.15, 735.983, 638.635], w: 720, h: 620, deg: -1.5, photo: 'look2-bus', alt: 'In the leather jacket by a red bus', tape: 285, m: { x: 20, y: 140, s: 0.44 } },
+    { kind: 'taped', bb: [869.58, 170, 580.226, 794.392], w: 560, h: 780, deg: 1.5, photo: 'look2-hermes', alt: 'Leather jacket, standing in the street', tape: 205, m: { x: 16, y: 435, s: 0.3 } },
+    { kind: 'taped', bb: [1500, 156.04, 337.143, 413.577], w: 320, h: 400, deg: -2.5, photo: 'look2-lamp', alt: 'By a street lamp', tape: 85, m: { x: 214, y: 430, s: 0.38 } },
+    { kind: 'taped', bb: [1487.44, 625, 332.369, 370.949], w: 320, h: 360, deg: 2, photo: 'look2-walk', alt: 'Walking, leather jacket', tape: 85, m: { x: 250, y: 596, s: 0.38 } },
+  ];
+  notes = [{ text: 'bus not included - i am', x: 470, y: 977, size: 48, m: { x: 14, y: 700, s: 0.48 } }];
+}
+
+if (look === 'headphones') {
+  title = 'Headphones';
+  const green: Item = { bb: [1220, 109.41, 619.305, 870.073], w: 590, h: 850, deg: -2, photo: 'look4-green', alt: 'Headphones on, green backdrop', caption: 'can’t hear us', m: { x: 180, y: 140, s: 0.34 } };
+  items = [
+    { bb: [120, 303.83, 533.333, 675.277], w: 500, h: 650, deg: -3, photo: 'look4-lollipop', alt: 'Headphones and a lollipop', caption: 'loud', m: { x: 14, y: 150, s: 0.36 } },
+    { bb: [648.71, 370, 500.996, 626.38], w: 480, h: 610, deg: 2, photo: 'look4-dance', alt: 'Dancing with headphones on', caption: 'louder', m: { x: 96, y: 445, s: 0.38 } },
+    green,
+  ];
+  clips = [clipOn(green, [1500, 78.46, 48.161, 121.462], 2)];
+}
+
+if (look === 'again') {
+  title = 'Again';
+  items = [
+    { bb: [120, 369.31, 478.689, 599.304], w: 440, h: 570, deg: -4, photo: 'look3b-yard2', alt: 'Hands up in the yard', caption: 'hands up - under arrest', m: { x: 14, y: 455, s: 0.33 } },
+    { bb: [1328.61, 120, 430.416, 476.806], w: 400, h: 450, deg: 4, photo: 'look3b-drum', alt: 'Sitting on a drum', caption: 'on the drum', m: { x: 236, y: 452, s: 0.33 } },
+    { bb: [1400, 539.59, 412.493, 459.808], w: 390, h: 440, deg: -3, photo: 'look3b-knee', alt: 'Resting on one knee', caption: 'and rest', m: { x: 222, y: 592, s: 0.33 } },
+    { bb: [597.23, 130, 692.544, 887.24], w: 670, h: 870, deg: 1.5, photo: 'look3b-palm', alt: 'Under a palm tree, yellow shirt', caption: 'okay, that’s enough', m: { x: 80, y: 128, s: 0.36 } },
+  ];
+}
+
+if (look === 'yellow') {
+  title = 'Yellow';
+  items = [
+    { bb: [1476.97, 520, 352.576, 456.668], w: 330, h: 440, deg: 3, photo: 'look3-think', alt: 'Foot up, Converse', caption: 'foot up - Converse', m: { x: 200, y: 418, s: 0.55 } },
+  ];
+}
+
+const titleStyle = look === 'yellow' ? 'font-size:128px;line-height:.95' : 'line-height:.95';
+const titlePos = look === 'yellow' ? place(1470, 118, undefined, undefined, { x: 24, y: 48, s: 0.5 }) : place(110, 118, undefined, undefined, TITLE_M);
+---
+
+<div data-look={look}>
+  <div class="place" style={titlePos}>
+    <h2 class="title" style={titleStyle}>{title}</h2>
+  </div>
+
+  {
+    look === 'yellow' && (
+      <>
+        {/* One big annotated print: the labels and arrows are written on the photo in white pen */}
+        <div class="place" style={place(100, 122, 1330, 885, { x: 16, y: 150, s: 0.276 })}>
+          <div class="paper fill" data-paper>
+            <span class="slot" style={box(16, 16, 1298, 853)}>
+              <Photo name="look3-wide" width={1298} height={853} alt="Full length in the yellow shirt and denim, headphones on" />
+            </span>
+            <p class="hand white-pen reveal" style={box(775.33, 101.3)} data-pen>headphones: always</p>
+            <svg class="pen white-arrow" style={box(695.45, 141.95, 72.79, 50.92)} viewBox="0 0 72.7943 50.9153" aria-hidden="true">
+              <path d="M70.794 2.00029C47.8627 5.63863 24.9313 21.277 2.00001 48.9153M13.8278 25.7614L2.00001 48.9153L27.8739 46.358" />
+            </svg>
+            <p class="hand white-pen reveal" style={box(133.68, 189.66)} data-pen>the shirt</p>
+            <svg class="pen white-arrow" style={box(390.42, 248.58, 153.27, 85.1)} viewBox="0 0 153.271 85.1042" aria-hidden="true">
+              <path d="M2.00053 2.00053C51.7572 17.0122 101.514 44.0239 151.271 83.0355M125.271 83.1042L151.271 83.0355L137.165 61.1945" />
+            </svg>
+            <p class="hand white-pen reveal" style={box(30, 783)} data-pen>shoes stay on</p>
+            <svg class="pen white-arrow" style={box(403.4, 797.5, 153.27, 30.85)} viewBox="0 0 153.271 30.8546" aria-hidden="true">
+              <path d="M2.00055 28.8541C51.7572 11.1674 101.514 5.48074 151.271 11.7941M130.016 26.7694L151.271 11.7941L127.186 2.00053" />
+            </svg>
+          </div>
+        </div>
+        <p class="place look-meta" style={place(1474, 290, undefined, undefined, { x: 24, y: 412, s: 0.6 })}>
+          Look 3<br />Yellow shirt, denim<br />Photo: divyarekar
+        </p>
+      </>
+    )
+  }
+
+  {
+    items.map((it) => (
+      <Loose
+        kind={it.kind}
+        bb={it.bb}
+        w={it.w}
+        h={it.h}
+        deg={it.deg}
+        photo={it.photo}
+        alt={it.alt}
+        caption={it.caption}
+        tape={it.tape}
+        m={it.m}
+      />
+    ))
+  }
+
+  {clips.map((c) => <Clip bb={c.bb} deg={c.deg} m={c.m} />)}
+
+  {
+    notes.map((n) => {
+      const r = n.bb && n.deg ? rotBox(n.bb[0], n.bb[1], n.bb[2], n.bb[3], n.bb[2], n.bb[3], 0) : null;
+      return (
+        <div class="place" style={place(r ? r.left : n.x, r ? r.top : n.y, r?.w, r?.h, n.m, r ? 'display:flex;align-items:center;justify-content:center' : '')}>
+          <p class="hand reveal look-note" style={`font-size:${n.size}px;${n.deg ? `transform:rotate(${n.deg}deg)` : ''}`} data-pen>
+            {n.text}
+          </p>
+        </div>
+      );
+    })
+  }
+</div>
+
+<style>
+  .look-meta {
+    font: 400 22px/1.35 var(--mono);
+    white-space: nowrap;
+  }
+  .look-note {
+    line-height: 0.95;
+  }
+  .white-pen {
+    position: absolute;
+    font-size: 66px;
+    line-height: 0.95;
+    color: var(--paper);
+  }
+  .white-arrow {
+    stroke: var(--paper);
+    stroke-width: 4;
+  }
+</style>

@@ -1,0 +1,105 @@
+---
+/**
+ * A loose item on the sheet: polaroid, fabric swatch or taped photo.
+ * Three layers, as the spec asks:
+ *   .place  desktop and phone position (and phone scale)
+ *   .loose  the design angle
+ *   inner   takes the landing, lift and any drag
+ * Figma gives rotated layers by their rotated bounding box: pass it as `bb` with the real size.
+ */
+import Photo from './Photo.astro';
+import { rotBox, place, type Phone } from '../lib/geom';
+
+interface Props {
+  kind?: 'polaroid' | 'swatch' | 'taped';
+  /** Rotated bounding box from Figma: [left, top, width, height] */
+  bb: [number, number, number, number];
+  w: number;
+  h: number;
+  deg: number;
+  photo: string;
+  alt?: string;
+  caption?: string;
+  /** Phone position and scale */
+  m: Phone;
+  /** Taped photos: the tape's bounding-box left, from Figma */
+  tape?: number;
+  /** Makes the item a link, e.g. to a look */
+  href?: string;
+  eager?: boolean;
+  class?: string;
+  [key: `data-${string}`]: string | undefined;
+}
+
+const { kind = 'polaroid', bb, w, h, deg, photo, alt = '', caption, m, tape, href, eager = false, class: cls, ...rest } = Astro.props;
+const b = rotBox(bb[0], bb[1], bb[2], bb[3], w, h, deg);
+
+// Photo area inside the paper
+const slot =
+  kind === 'polaroid'
+    ? { l: 18, t: 18, w: w - 36, h: h - 90 }
+    : kind === 'swatch'
+      ? { l: 18, t: 18, w: w - 36, h: 190 }
+      : { l: 0, t: 0, w, h };
+
+const Inner = href ? 'a' : 'div';
+---
+
+<div class:list={['place', cls]} style={place(b.left, b.top, w, h, m)} {...rest}>
+  <div class="loose fill" style={`--r:${deg}deg`}>
+    <Inner class:list={['polaroid', `is-${kind}`]} href={href} data-drop>
+      <span class="slot" style={`left:${slot.l}px;top:${slot.t}px;width:${slot.w}px;height:${slot.h}px`}>
+        <Photo name={photo} width={slot.w} height={slot.h} alt={alt} eager={eager} />
+      </span>
+      {kind === 'polaroid' && caption && <p class="hand cap-polaroid">{caption}</p>}
+      {kind === 'swatch' && caption && <p class="hand cap-swatch">{caption}</p>}
+      {kind === 'taped' && tape !== undefined && <span class="tape" style={`left:${tape + 0.69}px`} aria-hidden="true" />}
+    </Inner>
+  </div>
+</div>
+
+<style>
+  .is-polaroid {
+    box-shadow: 0 8px 9px rgb(0 0 0 / 0.25);
+  }
+  .is-swatch {
+    box-shadow: var(--shadow-paper);
+  }
+  .is-taped {
+    background: none;
+    box-shadow: 0 8px 18px rgb(0 0 0 / 0.25);
+  }
+  a.polaroid {
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.25s;
+  }
+  a.polaroid:hover {
+    transform: translateY(-6px) rotate(-0.6deg);
+  }
+  .cap-polaroid {
+    position: absolute;
+    left: 20px;
+    bottom: 60px;
+    transform: translateY(100%);
+    font-size: 38px;
+  }
+  .cap-swatch {
+    position: absolute;
+    left: 20px;
+    top: 214px;
+    font-size: 44px;
+    line-height: 0.95;
+  }
+  /* A strip of paper tape holding the photo on, slightly askew */
+  .tape {
+    position: absolute;
+    top: -24.6px;
+    width: 150px;
+    height: 42px;
+    background: rgb(245 243 236 / 0.88);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+    transform: rotate(2deg);
+  }
+</style>

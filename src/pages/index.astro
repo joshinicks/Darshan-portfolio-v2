@@ -1,5 +1,6 @@
 ---
 import '@fontsource/xanh-mono/400.css';
+import '@fontsource/xanh-mono/400-italic.css';
 import '@fontsource/courier-prime/400.css';
 import '@fontsource/courier-prime/700.css';
 import '@fontsource/reenie-beanie/400.css';
@@ -10,7 +11,11 @@ import Digitals from '../components/sheets/Digitals.astro';
 import ScreenTest from '../components/sheets/ScreenTest.astro';
 import SixteenFaces from '../components/sheets/SixteenFaces.astro';
 import YourNotes from '../components/sheets/YourNotes.astro';
-import Later from '../components/sheets/Later.astro';
+import Cover from '../components/sheets/Cover.astro';
+import LooksIndex from '../components/sheets/LooksIndex.astro';
+import Look from '../components/sheets/Look.astro';
+import CompCard from '../components/sheets/CompCard.astro';
+import Contact from '../components/sheets/Contact.astro';
 import { place } from '../lib/geom';
 
 /*
@@ -18,7 +23,7 @@ import { place } from '../lib/geom';
  * All sheets form one line: scroll, swipe, the arrow keys or the big arrows move one sheet at a time.
  * A tab jumps to the first sheet of that tab.
  * Links: #body, #body/digitals, #screen-test/sixteen-faces, ...
- * Prototype scope: Body and Screen test are built; the others are stand-ins.
+ * Figma: the 14 frames of the V3 page (V3 / 01 Cover … V3 / 14 Contact).
  */
 const tabs = [
   { id: 'cover', label: 'Cover', pages: [{ id: 'cover', label: 'Cover' }] },
@@ -30,7 +35,18 @@ const tabs = [
       { id: 'digitals', label: 'Digitals' },
     ],
   },
-  { id: 'looks', label: 'Looks', pages: [{ id: 'looks', label: 'Looks' }] },
+  {
+    id: 'looks',
+    label: 'Looks',
+    pages: [
+      { id: 'looks', label: 'Looks' },
+      { id: 'suede', label: 'Suede' },
+      { id: 'leather', label: 'Leather' },
+      { id: 'yellow', label: 'Yellow' },
+      { id: 'again', label: 'Yellow again' },
+      { id: 'headphones', label: 'Headphones' },
+    ],
+  },
   {
     id: 'screen-test',
     label: 'Screen test',
@@ -40,7 +56,14 @@ const tabs = [
       { id: 'notes', label: 'Your notes' },
     ],
   },
-  { id: 'contact', label: 'Contact', pages: [{ id: 'contact', label: 'Contact' }] },
+  {
+    id: 'contact',
+    label: 'Contact',
+    pages: [
+      { id: 'comp-card', label: 'Comp card' },
+      { id: 'contact', label: 'Contact' },
+    ],
+  },
 ];
 
 const DEFAULT_TAB = 'cover';
@@ -96,16 +119,20 @@ const total = tabs.reduce((n, t) => n + t.pages.length, 0);
                   aria-label={p.label}
                   role="region"
                 >
-                  {p.id === 'body' && <Body eager />}
+                  {p.id === 'cover' && <Cover />}
+                  {p.id === 'body' && <Body />}
                   {p.id === 'digitals' && <Digitals />}
+                  {p.id === 'looks' && <LooksIndex />}
+                  {p.id === 'suede' && <Look look="suede" />}
+                  {p.id === 'leather' && <Look look="leather" />}
+                  {p.id === 'yellow' && <Look look="yellow" />}
+                  {p.id === 'again' && <Look look="again" />}
+                  {p.id === 'headphones' && <Look look="headphones" />}
                   {p.id === 'screen-test' && <ScreenTest />}
                   {p.id === 'sixteen-faces' && <SixteenFaces />}
                   {p.id === 'notes' && <YourNotes />}
-                  {p.id === 'cover' && <Later title="Casting file" sheets={['Cover']} />}
-                  {p.id === 'looks' && (
-                    <Later title="Looks" sheets={['Looks', 'Suede', 'Leather', 'Yellow', 'Yellow again', 'Headphones']} />
-                  )}
-                  {p.id === 'contact' && <Later title="Contact" sheets={['Comp card', 'Contact']} />}
+                  {p.id === 'comp-card' && <CompCard />}
+                  {p.id === 'contact' && <Contact />}
                 </div>
               ))}
             </section>

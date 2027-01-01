@@ -1,0 +1,41 @@
+---
+/* Figma "Stamp": ballpoint-blue rubber stamp, multiply blend, slightly faded. */
+import { rotBox, place, type Phone } from '../lib/geom';
+
+interface Props {
+  bb: [number, number, number, number];
+  deg: number;
+  m: Phone;
+  text?: string;
+  class?: string;
+}
+const { bb, deg, m, text = 'FOR CASTING', class: cls } = Astro.props;
+// Unrotated size of the design stamp (417.9 x 86) worked out from its -7° bounding box
+const b = rotBox(bb[0], bb[1], bb[2], bb[3], 417.9, 86, deg);
+---
+
+<div class:list={['place stamp-place', cls]} style={place(b.left, b.top, undefined, undefined, m)}>
+  <div class="stamp" style={`--r:${deg}deg`} data-stamp>
+    <span data-stamp-text>{text}</span>
+  </div>
+</div>
+
+<style>
+  .stamp-place {
+    z-index: 6;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+  .stamp {
+    display: inline-block;
+    transform: rotate(var(--r));
+    border: 6px solid var(--ballpoint);
+    border-radius: 8px;
+    padding: 14px 26px 8px;
+    font: 700 52px/1 var(--mono);
+    letter-spacing: 0.02em;
+    color: var(--ballpoint);
+    opacity: 0.85;
+    white-space: nowrap;
+  }
+</style>

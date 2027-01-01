@@ -3,8 +3,7 @@
 A portfolio shaped like the folder on a casting director's desk. Built from the
 V3 page of the `darshan-portfolio` Figma file and its motion spec frame.
 
-**This is the first prototype.** The Body and Screen test tabs are built for desktop.
-Cover, Looks and Contact are stand-ins until you've tried these two.
+All 14 frames of the V3 page are built, for desktop and for phones.
 
 ## Run it
 
@@ -20,8 +19,11 @@ npm run build      # static site in dist/
 
 | Tab | Sheets | What happens |
 |---|---|---|
-| Body | Body, Digitals | Six polaroids fly out of a pile and build him feet first, head last. The ruler grows to 6′0″ and the pen adds chest, waist and shoe. Drag any piece off: let go within 120 px and it snaps home. Click a piece to move it out or back. "put him back together" appears once any piece is out. Hover Chest, Waist or Shoe (or a pen note) and the matching polaroids lift. |
-| Screen test | Screen test, Sixteen faces, Your notes | Press **Action**: four beats of 1.4 s each, with a pen underline, a filled number and hard cuts between photos. Press **Cut** to stop. Click a number, a line or a photo to jump to that beat. Your notes are typed in ballpoint and saved in the browser. |
+| Cover | Cover | Two polaroids land, the clip slides on, FOR CASTING is stamped (the sheet jolts), then the front polaroid develops from pale brown to full colour. |
+| Body | Body, Digitals | Six polaroids build him feet first, head last. The ruler grows to 6′0″ and the pen adds chest, waist and shoe. Drag a piece off and it snaps home within 120 px. Click a piece to move it out or back. Pointing at Chest, Waist or Shoe lifts the matching polaroids. |
+| Looks | Looks, Suede, Leather, Yellow, Yellow again, Headphones | The index has one polaroid per look, and each links to its sheet. The look sheets are polaroids, fabric swatches, taped photos and a print written on in white pen. |
+| Screen test | Screen test, Sixteen faces, Your notes | Press **Action**: four beats of 1.4 s each, with a pen underline, a filled number and hard cuts. Press **Cut** to stop. Click a number, a line or a photo to jump to that beat. Your notes are saved in the browser. |
+| Contact | Comp card, Contact | The comp card shows front and back. On Contact, ticking Callback, Option or Book draws the tick and stamps the word on the sheet. 0.6 s later it opens an email to him with the subject filled in ("Booking: Darshan Mahanubhav"). "Write the email" does the same, and the address has a Copy button. |
 
 Moving around. All sheets sit in one line, Cover to Contact:
 - **One scroll, trackpad flick or swipe moves one sheet.** A long trackpad flick still moves only one.
@@ -51,7 +53,7 @@ The full landing plays once per sheet. A new click finishes any running animatio
 
 ## Photos
 
-All 31 photos are already in `src/assets/photos/`, exported from the Figma layers with the design's crops at about 1.8x display size. Every slot looks up its file by name. A missing file shows a grey placeholder with the slot name. Astro turns each photo into AVIF with a JPG fallback at 1x and 2x.
+All 62 photos are already in `src/assets/photos/`, exported from the Figma layers with the design's crops at about 1.8x display size. Every slot looks up its file by name. A missing file shows a grey placeholder with the slot name. Astro turns each photo into AVIF with a JPG fallback at 1x and 2x.
 
 To replace a photo (for example with a sharper original), save the new file under the same name. To re-export from Figma: select the layer by its node ID (shown below), choose Export, JPG, 2x, and save it with the file name shown. The export keeps the crop used in the design.
 
@@ -76,6 +78,13 @@ To replace a photo (for example with a sharper original), save the new file unde
 | `faces-09-hermes` … `faces-12-door` | 5:1396 – 5:1399 |
 | `faces-13-yard2` … `faces-16-floor` | 5:1401 – 5:1404 |
 | `notes-back` | photo inside the "Polaroid · back" instance, 5:1407 |
+| `cover-*` | V3 / 01 Cover (5:1174) |
+| `looks-*` | V3 / 04 Looks (5:1265) |
+| `look1-*` … `look4-*`, `look3b-*` | V3 / 05–09, the look sheets |
+| `comp-*` | V3 / 13 Comp card (5:1421) |
+| `contact-bwface` | V3 / 14 Contact (5:1437) |
+
+For the sheets added later (Cover, Looks, Comp card, Contact), the file name says which frame and layer each photo comes from, for example `look2-hermes` is "Photo · hermes" on Look 2.
 
 The 16 face names, in order: headshot, lollipop, green, hands, dance, sit, bwface, bus, hermes, palm, lean, door, yard2, chair, wall, floor.
 
@@ -84,6 +93,8 @@ The 16 face names, in order: headshot, lollipop, green, hands, dance, sit, bwfac
 - **Scroll moves one sheet at a time.** The spec says nothing depends on scrolling. Scroll here is just one more way to step, alongside tabs, keys and the arrows, and it uses GSAP's own Observer plugin, not a separate scroll library.
 - **Big arrow buttons and the phone layout** aren't in the Figma file.
 - **"put him back together" sits under the measurements list.** The spec doesn't place it, and the open desk space there keeps it clear of the pen notes.
+- **His phone number is left off the Contact sheet.** The Figma frame shows it, but the spec says to keep it for the PDF. It's one line in `src/components/sheets/Contact.astro` to add back.
+- **Looks are sheets, not a pop-up.** The spec's looks open in a large view ("Flip") that you turn over. Now that every sheet is one step in the line, each look is its own sheet and the index polaroids link to them. So there's no turning over, and the pen notes sit on the sheet instead.
 - **Your notes are real fields.** They are saved in the browser only. Nothing is sent anywhere.
 - **The screen test underlines the action line** ("He looks.") and highlights nothing else. The spec says "the current line".
 
@@ -94,9 +105,13 @@ src/pages/index.astro           the desk, folder sheets, tabs, arrow buttons
 src/components/sheets/*.astro   one file per Figma frame, each block with a desktop and a phone position
 src/lib/geom.ts                 place() helper for those two positions
 src/components/Photo.astro      photo slot (AVIF + JPG, or placeholder)
+src/components/Loose.astro      polaroid, fabric swatch or taped photo (position, angle, inner layer)
+src/components/Clip.astro       paper clip
+src/components/Stamp.astro      FOR CASTING stamp
 src/scripts/motion.ts           the four materials
 src/scripts/main.ts             the line of sheets, scroll/swipe/keys, tabs, links, interruptions
 src/scripts/body.ts             assembling figure, drag, snap home, linked details
 src/scripts/screen-test.ts      Action / Cut timeline
+src/scripts/contact.ts          Callback / Option / Book ticks, stamp, email, Copy
 src/styles/global.css           tokens from Figma (v3/desk, v3/folder, v3/ink ...)
 ```

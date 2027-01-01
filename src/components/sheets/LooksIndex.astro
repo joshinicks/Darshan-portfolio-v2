@@ -1,0 +1,69 @@
+---
+/* Figma: V3 / 04 Looks (5:1265). Each polaroid opens its look, the next sheets in this tab. */
+import Loose from '../Loose.astro';
+import { rotBox, place } from '../../lib/geom';
+
+const S = 0.44; // phone scale for each card (polaroid + its label)
+const cards = [
+  { n: 1, to: 'suede', bb: [83.31, 330, 426.143, 530.235], deg: 3, photo: 'looks-1-chair', caption: 'keep the glasses', text: 120, desc: 'Suede, wide trousers', alt: 'Look 1: suede jacket, sitting on a chair' },
+  { n: 2, to: 'leather', bb: [545, 356.04, 417.555, 523.649], deg: -2, photo: 'looks-2-walk', caption: 'boots stay', text: 555, desc: 'Leather, city', alt: 'Look 2: leather jacket, walking in the city' },
+  { n: 3, to: 'yellow', bb: [966.65, 320, 413.213, 520.296], deg: 1.5, photo: 'looks-3-think', caption: 'love the socks', text: 990, desc: 'Yellow shirt, denim', alt: 'Look 3: yellow shirt and denim' },
+  { n: 4, to: 'headphones', bb: [1415, 344.07, 426.143, 530.235], deg: -3, photo: 'looks-4-sit', caption: 'chains, all of them', text: 1425, desc: 'Cut-off tee', alt: 'Look 4: cut-off tee and chains' },
+].map((c, i) => {
+  const b = rotBox(c.bb[0], c.bb[1], c.bb[2], c.bb[3], 400, 510, c.deg);
+  const X = [14, 200][i % 2];
+  const Y = [165, 452][Math.floor(i / 2)];
+  return { ...c, m: { x: X, y: Y, s: S }, tm: { x: X + (c.text - b.left) * S, y: Y + (900 - b.top) * S, s: S } };
+});
+---
+
+<div data-looks>
+  <div class="place" style={place(110, 118, undefined, undefined, { x: 24, y: 50, s: 0.376 })}>
+    <h2 class="title">Looks</h2>
+  </div>
+  <p class="place looks-copy" style={place(760, 170, undefined, undefined, { x: 24, y: 122, s: 0.6 })}>
+    Four outfits,<br />four different people.
+  </p>
+
+  {
+    cards.map((c) => (
+      <>
+        <Loose
+          bb={c.bb as [number, number, number, number]}
+          w={400}
+          h={510}
+          deg={c.deg}
+          photo={c.photo}
+          alt={`${c.alt}. Open the look.`}
+          caption={c.caption}
+          m={c.m}
+          href={`#looks/${c.to}`}
+        />
+        <div class="place look-label" style={place(c.text, 900, undefined, undefined, c.tm)}>
+          <p class="look-n">Look {c.n}</p>
+          <p class="look-desc">
+            {c.desc}
+            <br />
+            Photo: divyarekar
+          </p>
+        </div>
+      </>
+    ))
+  }
+</div>
+
+<style>
+  .looks-copy {
+    font: 400 22px/1.35 var(--mono);
+    white-space: nowrap;
+  }
+  .look-label {
+    white-space: nowrap;
+  }
+  .look-n {
+    font: 700 22px/1.35 var(--mono);
+  }
+  .look-desc {
+    font: 400 20px/1.35 var(--mono);
+  }
+</style>

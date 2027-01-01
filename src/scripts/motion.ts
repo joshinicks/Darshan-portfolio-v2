@@ -35,8 +35,19 @@ export function polaroidDrop(targets: Targets) {
     rotation: () => gsap.utils.random(4, 6) * (Math.random() < 0.5 ? -1 : 1),
     autoAlpha: 0,
     ...POLAROID,
-    clearProps: 'opacity,visibility',
+    clearProps: 'transform,opacity,visibility',
   });
+}
+
+/** Stamp: hits hard. Scale 1.5 to 1 in 0.14 s, power4.in. The sheet jolts 3 px and settles. */
+export function stampHit(stamp: Element, sheet?: Element | null) {
+  const tl = gsap.timeline();
+  tl.fromTo(stamp, { scale: 1.5, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.14, ease: 'power4.in' });
+  if (sheet) {
+    tl.to(sheet, { y: 3, duration: 0.05, ease: 'power1.out' });
+    tl.to(sheet, { y: 0, duration: 0.2, ease: 'power2.out', clearProps: 'transform' });
+  }
+  return tl;
 }
 
 /** Handwritten words appear left to right. */
